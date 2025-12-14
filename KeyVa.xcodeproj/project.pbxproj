@@ -1,0 +1,561 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0307EAB840F49297B81C138D /* ClipboardServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD29771C62BD47D55FABA6E0 /* ClipboardServiceTests.swift */; };
+		09B15D41D82AB70D171408B4 /* SearchServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099A2BDC8467862F4D0CD21 /* SearchServiceTests.swift */; };
+		101FCB649367A98613072557 /* EncryptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148474D340864F133C99FAEC /* EncryptionService.swift */; };
+		1BD5E98205EBD6774A4FC160 /* SearchViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B63AC6FBB7B377C7442787FA /* SearchViewModelTests.swift */; };
+		2E903DB0889490976F7EDEA9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1370781A931006FCC7F15C69 /* SettingsView.swift */; };
+		32396F7B04FFAAC6909D92C9 /* SettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24593ADF643564F2D0E0FB1 /* SettingsViewModelTests.swift */; };
+		42A42BE2C003FA62C938A143 /* SearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7173A47935A1FC493205013F /* SearchViewModel.swift */; };
+		448202A8FB4007D4C3A70A79 /* HotkeyConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E4B8F9EBF87072A21798A70 /* HotkeyConfigTests.swift */; };
+		57C0FED95CEBC35FDE1E1431 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765A72043C610BF960B29ABF /* SearchView.swift */; };
+		72B41F92B82750668E4328B5 /* CloudKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68453F5545A24E76B6F7F6BB /* CloudKitService.swift */; };
+		749184A7CF0BF3A39A97756D /* HotkeyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 788299482811B658AEB4E8FC /* HotkeyConfig.swift */; };
+		7F61791EC6D5F83EDFD74F06 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7345C7F54E0B2F65BA34577D /* KeychainService.swift */; };
+		8C2AB8BAF1399CBD2942FEE8 /* KeyValuePair.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7F9A99DB98A3C1DBA86813 /* KeyValuePair.swift */; };
+		944F3BC2C540E4CC8A39D6E7 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1437BF3BB72F156CEB19EC05 /* SwiftUI.framework */; };
+		A743A147573ECE2D210CE588 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A6FD2B454A98626647A877E /* SettingsViewModel.swift */; };
+		AB953988FA694AF77F7F011A /* LaunchAtLoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BAA04243030AACAD167B7E3 /* LaunchAtLoginService.swift */; };
+		ADB3BB40F9F3E135AB19EF14 /* HotkeyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28E45369C463B91698595AA /* HotkeyService.swift */; };
+		B3A4FBC468597009BE33BD67 /* KeyValuePairTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E881EB3DF58B7442F09887E /* KeyValuePairTests.swift */; };
+		B508AC4347BB35C83B23228F /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B4EEFCB17BD30D9AC7DF6357 /* Carbon.framework */; };
+		BABA0CB550AFC64AB5194014 /* ClipboardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 296F59E51FF3D5E417CB2206 /* ClipboardService.swift */; };
+		CB6A977FCCFA7C1306E929B3 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89DB4A62817842F7733B900C /* AppDelegate.swift */; };
+		D0D534629CD0BC7BE8EBB24C /* SearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C818CF48015916DFCF3C34F /* SearchService.swift */; };
+		D265EDB0EAA7BB08E179305B /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC15CA3A87A9BC006E3AF64A /* AppKit.framework */; };
+		DC0E7C36BEA362905C0793E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F66A0470319E7E6146A28D22 /* Assets.xcassets */; };
+		E6D45C262C913730FD470DE6 /* Keyva2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1141FE6CFE988CA230A1E731 /* Keyva2App.swift */; };
+		F654FF70D5E09103666E2624 /* TerminalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB06D96CB5E0DE21A656555B /* TerminalService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F14CFB0F4C282A4083940711 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 44B5F5EB81A1EA156B856FED /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F27BBE24E17DC418C3EE2FDF;
+			remoteInfo = KeyVa;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1141FE6CFE988CA230A1E731 /* Keyva2App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keyva2App.swift; sourceTree = "<group>"; };
+		1370781A931006FCC7F15C69 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1437BF3BB72F156CEB19EC05 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		148474D340864F133C99FAEC /* EncryptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptionService.swift; sourceTree = "<group>"; };
+		1BAA04243030AACAD167B7E3 /* LaunchAtLoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginService.swift; sourceTree = "<group>"; };
+		296F59E51FF3D5E417CB2206 /* ClipboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardService.swift; sourceTree = "<group>"; };
+		2A6FD2B454A98626647A877E /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		4BCE2CC7159D35A074EF9E9F /* Keyva.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyva.entitlements; sourceTree = "<group>"; };
+		5C818CF48015916DFCF3C34F /* SearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchService.swift; sourceTree = "<group>"; };
+		631D5536E0A29CAED91CF910 /* KeyVa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeyVa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		68453F5545A24E76B6F7F6BB /* CloudKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudKitService.swift; sourceTree = "<group>"; };
+		6E881EB3DF58B7442F09887E /* KeyValuePairTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyValuePairTests.swift; sourceTree = "<group>"; };
+		7173A47935A1FC493205013F /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
+		7345C7F54E0B2F65BA34577D /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		765A72043C610BF960B29ABF /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
+		788299482811B658AEB4E8FC /* HotkeyConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyConfig.swift; sourceTree = "<group>"; };
+		89DB4A62817842F7733B900C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		94676B774482DD3733D3B807 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9E4B8F9EBF87072A21798A70 /* HotkeyConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyConfigTests.swift; sourceTree = "<group>"; };
+		A24593ADF643564F2D0E0FB1 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
+		AD29771C62BD47D55FABA6E0 /* ClipboardServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardServiceTests.swift; sourceTree = "<group>"; };
+		B28E45369C463B91698595AA /* HotkeyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyService.swift; sourceTree = "<group>"; };
+		B4EEFCB17BD30D9AC7DF6357 /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		B63AC6FBB7B377C7442787FA /* SearchViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModelTests.swift; sourceTree = "<group>"; };
+		BCD255B1F7501BF5FA83FCE7 /* Keyva2.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyva2.entitlements; sourceTree = "<group>"; };
+		D099A2BDC8467862F4D0CD21 /* SearchServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchServiceTests.swift; sourceTree = "<group>"; };
+		DE7F9A99DB98A3C1DBA86813 /* KeyValuePair.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyValuePair.swift; sourceTree = "<group>"; };
+		EDDAAE17F7D4F3254FFA89B6 /* KeyVaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KeyVaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F66A0470319E7E6146A28D22 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FB06D96CB5E0DE21A656555B /* TerminalService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalService.swift; sourceTree = "<group>"; };
+		FC15CA3A87A9BC006E3AF64A /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		45FF57FCE3DFD06D3D4C82C0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B508AC4347BB35C83B23228F /* Carbon.framework in Frameworks */,
+				D265EDB0EAA7BB08E179305B /* AppKit.framework in Frameworks */,
+				944F3BC2C540E4CC8A39D6E7 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		02984D722D859CFBABD5B983 /* Keyva */ = {
+			isa = PBXGroup;
+			children = (
+				89DB4A62817842F7733B900C /* AppDelegate.swift */,
+				F66A0470319E7E6146A28D22 /* Assets.xcassets */,
+				94676B774482DD3733D3B807 /* Info.plist */,
+				4BCE2CC7159D35A074EF9E9F /* Keyva.entitlements */,
+				BCD255B1F7501BF5FA83FCE7 /* Keyva2.entitlements */,
+				1141FE6CFE988CA230A1E731 /* Keyva2App.swift */,
+				A27CEED14B32BFF1F0BC229D /* Models */,
+				FAEDC174DE9BCC1ED70864A0 /* Services */,
+				61B0D5B1F6DBE0C0340904C6 /* ViewModels */,
+				C1EB81A0FA0B70C16CAB8911 /* Views */,
+			);
+			path = Keyva;
+			sourceTree = "<group>";
+		};
+		0F3AFC8C1CD1299AEB42869F /* KeyvaTests */ = {
+			isa = PBXGroup;
+			children = (
+				AD29771C62BD47D55FABA6E0 /* ClipboardServiceTests.swift */,
+				9E4B8F9EBF87072A21798A70 /* HotkeyConfigTests.swift */,
+				6E881EB3DF58B7442F09887E /* KeyValuePairTests.swift */,
+				D099A2BDC8467862F4D0CD21 /* SearchServiceTests.swift */,
+				B63AC6FBB7B377C7442787FA /* SearchViewModelTests.swift */,
+				A24593ADF643564F2D0E0FB1 /* SettingsViewModelTests.swift */,
+			);
+			path = KeyvaTests;
+			sourceTree = "<group>";
+		};
+		17AE9B971AB696AD925D509D = {
+			isa = PBXGroup;
+			children = (
+				02984D722D859CFBABD5B983 /* Keyva */,
+				0F3AFC8C1CD1299AEB42869F /* KeyvaTests */,
+				C5386DDD7B798F3D029323F7 /* Frameworks */,
+				358D427A7AFAE21B717E067A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		358D427A7AFAE21B717E067A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				631D5536E0A29CAED91CF910 /* KeyVa.app */,
+				EDDAAE17F7D4F3254FFA89B6 /* KeyVaTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		61B0D5B1F6DBE0C0340904C6 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				7173A47935A1FC493205013F /* SearchViewModel.swift */,
+				2A6FD2B454A98626647A877E /* SettingsViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A27CEED14B32BFF1F0BC229D /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				788299482811B658AEB4E8FC /* HotkeyConfig.swift */,
+				DE7F9A99DB98A3C1DBA86813 /* KeyValuePair.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C1EB81A0FA0B70C16CAB8911 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				765A72043C610BF960B29ABF /* SearchView.swift */,
+				1370781A931006FCC7F15C69 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		C5386DDD7B798F3D029323F7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				FC15CA3A87A9BC006E3AF64A /* AppKit.framework */,
+				B4EEFCB17BD30D9AC7DF6357 /* Carbon.framework */,
+				1437BF3BB72F156CEB19EC05 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		FAEDC174DE9BCC1ED70864A0 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				296F59E51FF3D5E417CB2206 /* ClipboardService.swift */,
+				68453F5545A24E76B6F7F6BB /* CloudKitService.swift */,
+				148474D340864F133C99FAEC /* EncryptionService.swift */,
+				B28E45369C463B91698595AA /* HotkeyService.swift */,
+				7345C7F54E0B2F65BA34577D /* KeychainService.swift */,
+				1BAA04243030AACAD167B7E3 /* LaunchAtLoginService.swift */,
+				5C818CF48015916DFCF3C34F /* SearchService.swift */,
+				FB06D96CB5E0DE21A656555B /* TerminalService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		999EA2C9C89AD1D32181489A /* KeyVaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6B04C9757349BD802895C4BF /* Build configuration list for PBXNativeTarget "KeyVaTests" */;
+			buildPhases = (
+				4A48C95950DC73192ABE91AA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1BB40835FC4535EA6F74C534 /* PBXTargetDependency */,
+			);
+			name = KeyVaTests;
+			packageProductDependencies = (
+			);
+			productName = KeyVaTests;
+			productReference = EDDAAE17F7D4F3254FFA89B6 /* KeyVaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F27BBE24E17DC418C3EE2FDF /* KeyVa */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABEA632BF3F87BE02AB5672 /* Build configuration list for PBXNativeTarget "KeyVa" */;
+			buildPhases = (
+				09CA8D256E2B2F8E94C7248A /* Sources */,
+				89CC34951D743DB4DCBF9720 /* Resources */,
+				45FF57FCE3DFD06D3D4C82C0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KeyVa;
+			packageProductDependencies = (
+			);
+			productName = KeyVa;
+			productReference = 631D5536E0A29CAED91CF910 /* KeyVa.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		44B5F5EB81A1EA156B856FED /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = D64BE659635B865278FD47E7 /* Build configuration list for PBXProject "KeyVa" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 17AE9B971AB696AD925D509D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F27BBE24E17DC418C3EE2FDF /* KeyVa */,
+				999EA2C9C89AD1D32181489A /* KeyVaTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		89CC34951D743DB4DCBF9720 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC0E7C36BEA362905C0793E6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		09CA8D256E2B2F8E94C7248A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CB6A977FCCFA7C1306E929B3 /* AppDelegate.swift in Sources */,
+				BABA0CB550AFC64AB5194014 /* ClipboardService.swift in Sources */,
+				72B41F92B82750668E4328B5 /* CloudKitService.swift in Sources */,
+				101FCB649367A98613072557 /* EncryptionService.swift in Sources */,
+				749184A7CF0BF3A39A97756D /* HotkeyConfig.swift in Sources */,
+				ADB3BB40F9F3E135AB19EF14 /* HotkeyService.swift in Sources */,
+				8C2AB8BAF1399CBD2942FEE8 /* KeyValuePair.swift in Sources */,
+				7F61791EC6D5F83EDFD74F06 /* KeychainService.swift in Sources */,
+				E6D45C262C913730FD470DE6 /* Keyva2App.swift in Sources */,
+				AB953988FA694AF77F7F011A /* LaunchAtLoginService.swift in Sources */,
+				D0D534629CD0BC7BE8EBB24C /* SearchService.swift in Sources */,
+				57C0FED95CEBC35FDE1E1431 /* SearchView.swift in Sources */,
+				42A42BE2C003FA62C938A143 /* SearchViewModel.swift in Sources */,
+				2E903DB0889490976F7EDEA9 /* SettingsView.swift in Sources */,
+				A743A147573ECE2D210CE588 /* SettingsViewModel.swift in Sources */,
+				F654FF70D5E09103666E2624 /* TerminalService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4A48C95950DC73192ABE91AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0307EAB840F49297B81C138D /* ClipboardServiceTests.swift in Sources */,
+				448202A8FB4007D4C3A70A79 /* HotkeyConfigTests.swift in Sources */,
+				B3A4FBC468597009BE33BD67 /* KeyValuePairTests.swift in Sources */,
+				09B15D41D82AB70D171408B4 /* SearchServiceTests.swift in Sources */,
+				1BD5E98205EBD6774A4FC160 /* SearchViewModelTests.swift in Sources */,
+				32396F7B04FFAAC6909D92C9 /* SettingsViewModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1BB40835FC4535EA6F74C534 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F27BBE24E17DC418C3EE2FDF /* KeyVa */;
+			targetProxy = F14CFB0F4C282A4083940711 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		023B1735EBE4125F2FCEBCF3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Keyva/Keyva.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Keyva/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keyva.KeyVa;
+				PRODUCT_NAME = KeyVa;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		87114E1281DA8C47D2D38F4E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keyva.KeyVaTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KeyVa.app/Contents/MacOS/KeyVa";
+			};
+			name = Release;
+		};
+		A57C549BF317DCBF519E4C35 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keyva.KeyVaTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KeyVa.app/Contents/MacOS/KeyVa";
+			};
+			name = Debug;
+		};
+		C993F0F1D504F1D041CD214C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		EB72C711F5177A67B5065876 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		FD7AB2010DB8AA95756D62C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Keyva/Keyva.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Keyva/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.keyva.KeyVa;
+				PRODUCT_NAME = KeyVa;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6B04C9757349BD802895C4BF /* Build configuration list for PBXNativeTarget "KeyVaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A57C549BF317DCBF519E4C35 /* Debug */,
+				87114E1281DA8C47D2D38F4E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AABEA632BF3F87BE02AB5672 /* Build configuration list for PBXNativeTarget "KeyVa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD7AB2010DB8AA95756D62C0 /* Debug */,
+				023B1735EBE4125F2FCEBCF3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D64BE659635B865278FD47E7 /* Build configuration list for PBXProject "KeyVa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB72C711F5177A67B5065876 /* Debug */,
+				C993F0F1D504F1D041CD214C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 44B5F5EB81A1EA156B856FED /* Project object */;
+}

@@ -1,0 +1,339 @@
+import AppKit
+import SwiftUI
+
+// Custom text view that intercepts arrow keys
+class NavigableTextView: NSTextView {
+    override func doCommand(by selector: Selector) {
+        // Intercept navigation commands and forward to window
+        switch selector {
+        case #selector(NSResponder.moveUp(_:)),           // Up arrow
+             #selector(NSResponder.moveDown(_:)),         // Down arrow
+             #selector(NSResponder.insertNewline(_:)),    // Enter/Return
+             #selector(NSResponder.cancelOperation(_:)):  // Escape
+            if let event = NSApp.currentEvent {
+                self.window?.keyDown(with: event)
+            }
+            return  // Don't call super - we handled it
+        default:
+            super.doCommand(by: selector)
+        }
+    }
+    
+    override func keyDown(with event: NSEvent) {
+        // Also catch at keyDown level as backup
+        switch event.keyCode {
+        case 126, 125, 36, 76, 53: // Up, Down, Enter, Return, Escape
+            self.window?.keyDown(with: event)
+            return
+        default:
+            super.keyDown(with: event)
+        }
+    }
+}
+
+// Custom NSPanel that can become key window to accept keyboard input and provides custom field editor
+class KeyablePanel: NSPanel {
+    var escapeHandler: (() -> Void)?
+    private var customFieldEditor: NavigableTextView?
+    
+    override var canBecomeKey: Bool {
+        return true
+    }
+    
+    override var canBecomeMain: Bool {
+        return true
+    }
+    
+    override func cancelOperation(_ sender: Any?) {
+        // Called when Escape is pressed
+        escapeHandler?()
+    }
+    
+    override func keyDown(with event: NSEvent) {
+        // Handle Escape key at window level
+        if event.keyCode == 53 { // Escape
+            escapeHandler?()
+        } else {
+            super.keyDown(with: event)
+        }
+    }
+    
+    // Provide custom field editor that intercepts commands
+    override func fieldEditor(_ createFlag: Bool, for object: Any?) -> NSText? {
+        // Check if this is for a text field that needs navigation
+        let objectType = String(describing: type(of: object))
+        if objectType.contains("NavigableTextField") {
+            if customFieldEditor == nil && createFlag {
+                let editor = NavigableTextView()
+                editor.isFieldEditor = true
+                customFieldEditor = editor
+            }
+            return customFieldEditor
+        }
+        return super.fieldEditor(createFlag, for: object)
+    }
+}
+
+@MainActor
+class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private var statusItem: NSStatusItem!
+    private var settingsWindow: NSWindow?
+    private var searchWindow: NSWindow?
+    private var addPairWindow: NSWindow?
+    private var eventMonitor: Any?
+    
+    private let hotkeyService = HotkeyService.shared
+    private let cloudKitService = CloudKitService.shared
+    
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        print("🚀 KeyVa starting...")
+        
+        // Initialize CloudKit
+        cloudKitService.initialize()
+        
+        // Create menu bar item
+        print("📍 Setting up menu bar...")
+        setupMenuBar()
+        
+        // Setup hotkey listener
+        print("⌨️ Setting up hotkey...")
+        setupHotkey()
+        
+        print("✅ KeyVa initialization complete")
+    }
+    
+    private func setupMenuBar() {
+        // Create status item with fixed length
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        
+        guard let button = statusItem.button else {
+            print("❌ Failed to create status bar button")
+            // Fallback: show in dock if menu bar fails
+            NSApp.setActivationPolicy(.regular)
+            return
+        }
+        
+        // Set icon
+        if let icon = NSImage(systemSymbolName: "key.fill", accessibilityDescription: "KeyVa") {
+            button.image = icon
+        } else {
+            // Fallback to text if icon fails
+            button.title = "KeyVa"
+        }
+        
+        // Create menu
+        let menu = NSMenu()
+        menu.addItem(NSMenuItem(title: "Search", action: #selector(toggleSearch), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Settings", action: #selector(openSettings), keyEquivalent: ""))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        
+        statusItem.menu = menu
+        
+        // Make the status item visible
+        statusItem.isVisible = true
+        
+        print("✅ Menu bar icon created successfully")
+    }
+    
+    private func setupHotkey() {
+        hotkeyService.onHotkeyPressed = { [weak self] in
+            DispatchQueue.main.async {
+                self?.toggleSearch()
+            }
+        }
+        hotkeyService.startMonitoring()
+    }
+    
+    @objc private func toggleSearch() {
+        if searchWindow != nil && searchWindow?.isVisible == true {
+            // Window is open, close it
+            closeSearch()
+        } else {
+            // Window is closed or doesn't exist, open it
+            openSearch()
+        }
+    }
+    
+    @objc private func openSettings() {
+        if settingsWindow == nil {
+            let settingsView = SettingsView()
+                .environmentObject(SettingsViewModel())
+            
+            let hostingController = NSHostingController(rootView: settingsView)
+            
+            let window = NSWindow(contentViewController: hostingController)
+            window.title = "KeyVa Settings"
+            window.setContentSize(NSSize(width: 600, height: 500))
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+            window.center()
+            window.setFrameAutosaveName("Settings")
+            window.isReleasedWhenClosed = false
+            
+            settingsWindow = window
+        }
+        
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    
+    @objc private func openAddPair() {
+        // Close add pair window if already open
+        addPairWindow?.close()
+        addPairWindow = nil
+        
+        let addPairView = AddEditPairSheet(
+            mode: .add,
+            onSave: { [weak self] key, value, isSensitive, isCommand in
+                // Add the pair directly
+                let viewModel = SettingsViewModel()
+                viewModel.addPair(key: key, value: value, isSensitive: isSensitive, isCommand: isCommand)
+                self?.addPairWindow?.close()
+                self?.addPairWindow = nil
+            },
+            onCancel: { [weak self] in
+                self?.addPairWindow?.close()
+                self?.addPairWindow = nil
+            }
+        )
+        
+        let hostingController = NSHostingController(rootView: addPairView)
+        
+        let window = NSWindow(contentViewController: hostingController)
+        window.title = "Add New Pair"
+        window.styleMask = [NSWindow.StyleMask.titled, NSWindow.StyleMask.closable]
+        window.level = NSWindow.Level.floating
+        window.center()
+        window.isReleasedWhenClosed = false
+        
+        addPairWindow = window
+        window.makeKeyAndOrderFront(nil as Any?)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    
+    @objc private func openSearch() {
+        // Close existing search window if any
+        closeSearch()
+        
+        // Create fresh search view and view model
+        let searchViewModel = SearchViewModel()
+        searchViewModel.onClose = { [weak self] in
+            self?.closeSearch()
+        }
+        searchViewModel.onAddPair = { [weak self] in
+            self?.openAddPair()
+        }
+        
+        let searchView = SearchView()
+            .environmentObject(searchViewModel)
+        
+        let hostingController = NSHostingController(rootView: searchView)
+        
+        // Create custom panel that can become key window
+        let window = KeyablePanel(contentViewController: hostingController)
+        window.styleMask = [.borderless]
+        window.level = .floating
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.hasShadow = false // Using SwiftUI shadow instead
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        window.hidesOnDeactivate = false
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        
+        // Set escape handler at window level
+        window.escapeHandler = { [weak self] in
+            self?.closeSearch()
+        }
+        
+        // Set size and center
+        let size = NSSize(width: 600, height: 400)
+        if let screen = NSScreen.main {
+            let visibleFrame = screen.visibleFrame
+            let x = visibleFrame.midX - size.width / 2
+            let y = visibleFrame.midY - size.height / 2
+            window.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: true)
+        }
+        
+        searchWindow = window
+        
+        // Setup event monitor to intercept keyboard events
+        setupEventMonitor(for: searchViewModel)
+        
+        // Show window and make it key to receive keyboard input
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    
+    private func setupEventMonitor(for viewModel: SearchViewModel) {
+        // Remove existing monitor
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
+        }
+        
+        // Monitor local key events for the search window
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self, weak viewModel] event in
+            guard let self = self else { return event }
+            guard let viewModel = viewModel else { return event }
+            guard self.searchWindow != nil && self.searchWindow?.isKeyWindow == true else { return event }
+            
+            switch event.keyCode {
+            case 126: // Up Arrow
+                viewModel.moveSelectionUp()
+                return nil // Consume event
+            case 125: // Down Arrow
+                viewModel.moveSelectionDown()
+                return nil // Consume event
+            case 36, 76: // Enter/Return
+                // Call the ViewModel's select method which handles both regular pairs and commands
+                viewModel.selectCurrent()
+                return nil // Consume event
+            case 53: // Escape
+                // Close window immediately
+                self.closeSearch()
+                return nil // Consume event
+            default:
+                return event // Allow other keys to pass through
+            }
+        }
+    }
+    
+    private func closeSearch() {
+        // Remove event monitor first to stop receiving events
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
+        }
+        
+        // Hide and close window
+        if let window = searchWindow {
+            window.orderOut(nil)
+            
+            // Delay the actual close to let SwiftUI finish any pending updates
+            DispatchQueue.main.async { [weak self] in
+                window.close()
+                self?.searchWindow = nil
+            }
+        }
+    }
+    
+    func applicationWillTerminate(_ notification: Notification) {
+        hotkeyService.stopMonitoring()
+        
+        // Clean up event monitor
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
+        }
+    }
+    
+    // MARK: - NSWindowDelegate
+    
+    func windowDidResignKey(_ notification: Notification) {
+        // Close search window when it loses focus (user clicked outside)
+        if notification.object as? NSWindow === searchWindow {
+            closeSearch()
+        }
+    }
+}
