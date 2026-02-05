@@ -1,6 +1,6 @@
 import XCTest
 import Carbon
-@testable import Keyva
+@testable import KeyVa
 
 final class HotkeyConfigTests: XCTestCase {
     

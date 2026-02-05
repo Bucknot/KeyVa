@@ -1,6 +1,6 @@
 import XCTest
 import AppKit
-@testable import Keyva
+@testable import KeyVa
 
 final class ClipboardServiceTests: XCTestCase {
     

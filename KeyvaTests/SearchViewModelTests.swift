@@ -1,6 +1,6 @@
 import XCTest
 import Combine
-@testable import Keyva
+@testable import KeyVa
 
 final class SearchViewModelTests: XCTestCase {
     
@@ -51,10 +51,19 @@ final class SearchViewModelTests: XCTestCase {
     
     @MainActor
     func testMoveSelectionUpAtTop() {
+        // Setup filtered pairs for wrapping behavior
+        CloudKitService.shared.pairs = [
+            KeyValuePair(key: "one", value: "1"),
+            KeyValuePair(key: "two", value: "2"),
+            KeyValuePair(key: "three", value: "3"),
+        ]
+        viewModel.reset()
+
         viewModel.selectedIndex = 0
         viewModel.moveSelectionUp()
-        
-        XCTAssertEqual(viewModel.selectedIndex, 0)
+
+        // Should wrap to bottom (index 2)
+        XCTAssertEqual(viewModel.selectedIndex, 2)
     }
     
     @MainActor
@@ -81,11 +90,12 @@ final class SearchViewModelTests: XCTestCase {
             KeyValuePair(key: "two", value: "2"),
         ]
         viewModel.reset()
-        
+
         viewModel.selectedIndex = 1
         viewModel.moveSelectionDown()
-        
-        XCTAssertEqual(viewModel.selectedIndex, 1)
+
+        // Should wrap to top (index 0)
+        XCTAssertEqual(viewModel.selectedIndex, 0)
     }
     
     @MainActor

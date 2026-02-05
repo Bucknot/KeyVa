@@ -1,5 +1,5 @@
 import XCTest
-@testable import Keyva
+@testable import KeyVa
 
 final class SearchServiceTests: XCTestCase {
     

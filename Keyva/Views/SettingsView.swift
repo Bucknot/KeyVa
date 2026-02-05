@@ -5,7 +5,8 @@ struct SettingsView: View {
     @EnvironmentObject var viewModel: SettingsViewModel
     @State private var showingAddSheet = false
     @State private var editingPair: KeyValuePair?
-    
+    @State private var pairToDelete: KeyValuePair?
+
     var body: some View {
         VStack(spacing: 0) {
             // Header
@@ -65,22 +66,62 @@ struct SettingsView: View {
             }
             .padding()
             .background(Color(NSColor.controlBackgroundColor))
-            
+
             Divider()
-            
+
+            // Data Management
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Data Management")
+                    .font(.headline)
+
+                HStack(spacing: 12) {
+                    Button(action: viewModel.initiateExport) {
+                        Label("Export Data...", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(viewModel.pairs.isEmpty || viewModel.isExporting)
+
+                    Button(action: viewModel.initiateImport) {
+                        Label("Import Data...", systemImage: "square.and.arrow.down")
+                    }
+                    .disabled(viewModel.isImporting)
+                }
+            }
+            .padding()
+            .background(Color(NSColor.controlBackgroundColor))
+
+            Divider()
+
             // Key-Value Pairs List
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Key-Value Pairs")
                         .font(.headline)
-                    
+
                     Spacer()
-                    
+
                     Button(action: { showingAddSheet = true }) {
                         Label("Add", systemImage: "plus")
                     }
                 }
-                
+
+                // Filter search bar
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.secondary)
+                    TextField("Filter pairs...", text: $viewModel.filterQuery)
+                        .textFieldStyle(.plain)
+                    if !viewModel.filterQuery.isEmpty {
+                        Button(action: { viewModel.filterQuery = "" }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(8)
+                .background(Color(NSColor.textBackgroundColor))
+                .cornerRadius(8)
+
                 if viewModel.pairs.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "tray")
@@ -93,18 +134,30 @@ struct SettingsView: View {
                             .foregroundColor(.secondary)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if viewModel.filteredPairs.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 48))
+                            .foregroundColor(.secondary)
+                        Text("No matching pairs")
+                            .foregroundColor(.secondary)
+                        Text("Try a different search term")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List {
-                        ForEach(viewModel.pairs) { pair in
+                        ForEach(viewModel.filteredPairs) { pair in
                             KeyValueRow(
                                 pair: pair,
                                 displayValue: viewModel.getDisplayValue(for: pair),
                                 onEdit: {
                                     editingPair = pair
                                     viewModel.editingPair = pair
-                                }, 
+                                },
                                 onDelete: {
-                                    viewModel.deletePair(pair)
+                                    pairToDelete = pair
                                 }
                             )
                         }
@@ -132,10 +185,44 @@ struct SettingsView: View {
                 viewModel.editingPair = nil
             })
         }
-        .alert("Error", isPresented: $viewModel.showAlert) {
+        .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(viewModel.alertMessage)
+        }
+        .alert("Export Unencrypted Data", isPresented: $viewModel.showExportWarning) {
+            Button("Cancel", role: .cancel) {}
+            Button("Export Anyway") {
+                viewModel.performExport()
+            }
+        } message: {
+            Text("The exported file will contain all your data in plain text format, including sensitive values that are normally encrypted. Store this file securely.")
+        }
+        .alert("Delete Pair", isPresented: Binding(
+            get: { pairToDelete != nil },
+            set: { if !$0 { pairToDelete = nil } }
+        )) {
+            Button("Cancel", role: .cancel) {
+                pairToDelete = nil
+            }
+            Button("Delete", role: .destructive) {
+                if let pair = pairToDelete {
+                    viewModel.deletePair(pair)
+                    pairToDelete = nil
+                }
+            }
+        } message: {
+            if let pair = pairToDelete {
+                Text("Are you sure you want to delete \"\(pair.key)\"? This action cannot be undone.")
+            }
+        }
+        .sheet(isPresented: $viewModel.showImportConflicts) {
+            ImportConflictSheet(
+                conflicts: $viewModel.importConflicts,
+                onApply: viewModel.resolveConflictsAndImport,
+                onCancel: viewModel.cancelImport,
+                getMaskedValue: viewModel.getMaskedValue
+            )
         }
     }
     
@@ -444,3 +531,101 @@ struct AddEditPairSheet: View {
     }
 }
 
+struct ImportConflictSheet: View {
+    @Binding var conflicts: [ImportConflict]
+    let onApply: () -> Void
+    let onCancel: () -> Void
+    let getMaskedValue: (String, Bool) -> String
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("Resolve Import Conflicts")
+                .font(.title2)
+                .fontWeight(.bold)
+
+            Text("The following keys already exist with different values. Choose how to handle each conflict:")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+
+            ScrollView {
+                VStack(spacing: 16) {
+                    ForEach($conflicts) { $conflict in
+                        ConflictRow(
+                            conflict: $conflict,
+                            getMaskedValue: getMaskedValue
+                        )
+                    }
+                }
+                .padding(.horizontal)
+            }
+            .frame(maxHeight: 300)
+
+            HStack {
+                Button("Cancel Import", action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+
+                Spacer()
+
+                Button("Apply Selected Actions") {
+                    onApply()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding()
+        .frame(width: 550, height: 450)
+    }
+}
+
+struct ConflictRow: View {
+    @Binding var conflict: ImportConflict
+    let getMaskedValue: (String, Bool) -> String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(conflict.importedPair.key)
+                    .font(.headline)
+
+                if conflict.existingPair.isSensitive || conflict.importedPair.isSensitive {
+                    Image(systemName: "lock.fill")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Existing:")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text(getMaskedValue(conflict.existingPair.value, conflict.existingPair.isSensitive))
+                        .font(.subheadline)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Imported:")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text(getMaskedValue(conflict.importedPair.value, conflict.importedPair.isSensitive))
+                        .font(.subheadline)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Picker("Resolution:", selection: $conflict.resolution) {
+                Text("Keep Existing").tag(ImportConflict.ConflictResolution.keepExisting)
+                Text("Overwrite with Imported").tag(ImportConflict.ConflictResolution.overwriteWithImported)
+                Text("Keep Both (rename imported)").tag(ImportConflict.ConflictResolution.keepBoth)
+            }
+            .pickerStyle(.segmented)
+        }
+        .padding()
+        .background(Color(NSColor.controlBackgroundColor))
+        .cornerRadius(8)
+    }
+}
