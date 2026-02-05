@@ -10,163 +10,73 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            HStack {
-                Text("KeyVa Settings")
-                    .font(.title)
-                    .fontWeight(.bold)
-                
-                Spacer()
-                
-                // Sync status indicator
-                syncStatusView
-                
-                Button(action: viewModel.refreshData) {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .buttonStyle(.borderless)
-            }
-            .padding()
-            
-            Divider()
-            
-            // Hotkey Configuration
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Global Hotkey")
-                    .font(.headline)
-                
-                HotkeyRecorderView(
-                    config: $viewModel.hotkeyConfig,
-                    isRecording: $viewModel.isRecordingHotkey,
-                    onRecord: viewModel.recordHotkey,
-                    onStartRecording: viewModel.startRecordingHotkey,
-                    onCancelRecording: viewModel.cancelRecording
-                )
-            }
-            .padding()
-            .background(Color(NSColor.controlBackgroundColor))
-            
-            Divider()
-            
-            // App Preferences
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Preferences")
-                    .font(.headline)
-                
-                Toggle("Launch at Login", isOn: Binding(
-                    get: { viewModel.launchAtLogin },
-                    set: { _ in viewModel.toggleLaunchAtLogin() }
-                ))
-                .toggleStyle(.switch)
-                
-                Toggle("Confirm Before Executing Commands", isOn: Binding(
-                    get: { viewModel.confirmBeforeExecutingCommands },
-                    set: { _ in viewModel.toggleConfirmBeforeExecutingCommands() }
-                ))
-                .toggleStyle(.switch)
-            }
-            .padding()
-            .background(Color(NSColor.controlBackgroundColor))
+            headerView
 
-            Divider()
-
-            // Data Management
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Data Management")
-                    .font(.headline)
-
-                HStack(spacing: 12) {
-                    Button(action: viewModel.initiateExport) {
-                        Label("Export Data...", systemImage: "square.and.arrow.up")
-                    }
-                    .disabled(viewModel.pairs.isEmpty || viewModel.isExporting)
-
-                    Button(action: viewModel.initiateImport) {
-                        Label("Import Data...", systemImage: "square.and.arrow.down")
-                    }
-                    .disabled(viewModel.isImporting)
-                }
-            }
-            .padding()
-            .background(Color(NSColor.controlBackgroundColor))
-
-            Divider()
-
-            // Key-Value Pairs List
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Key-Value Pairs")
-                        .font(.headline)
-
-                    Spacer()
-
-                    Button(action: { showingAddSheet = true }) {
-                        Label("Add", systemImage: "plus")
-                    }
-                }
-
-                // Filter search bar
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.secondary)
-                    TextField("Filter pairs...", text: $viewModel.filterQuery)
-                        .textFieldStyle(.plain)
-                    if !viewModel.filterQuery.isEmpty {
-                        Button(action: { viewModel.filterQuery = "" }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(8)
-                .background(Color(NSColor.textBackgroundColor))
-                .cornerRadius(8)
-
-                if viewModel.pairs.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "tray")
-                            .font(.system(size: 48))
-                            .foregroundColor(.secondary)
-                        Text("No key-value pairs yet")
-                            .foregroundColor(.secondary)
-                        Text("Click the + button to add your first pair")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if viewModel.filteredPairs.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 48))
-                            .foregroundColor(.secondary)
-                        Text("No matching pairs")
-                            .foregroundColor(.secondary)
-                        Text("Try a different search term")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    List {
-                        ForEach(viewModel.filteredPairs) { pair in
-                            KeyValueRow(
-                                pair: pair,
-                                displayValue: viewModel.getDisplayValue(for: pair),
-                                onEdit: {
-                                    editingPair = pair
-                                    viewModel.editingPair = pair
-                                },
-                                onDelete: {
-                                    pairToDelete = pair
-                                }
+            // Scrollable content area
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Settings cards in a horizontal layout
+                    HStack(alignment: .top, spacing: 16) {
+                        // Left column: Hotkey
+                        SettingsCard(title: "Global Hotkey", icon: "keyboard") {
+                            HotkeyRecorderView(
+                                config: $viewModel.hotkeyConfig,
+                                isRecording: $viewModel.isRecordingHotkey,
+                                onRecord: viewModel.recordHotkey,
+                                onStartRecording: viewModel.startRecordingHotkey,
+                                onCancelRecording: viewModel.cancelRecording
                             )
                         }
+
+                        // Right column: Preferences & Data Management
+                        VStack(spacing: 16) {
+                            SettingsCard(title: "Preferences", icon: "gearshape") {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Toggle("Launch at Login", isOn: Binding(
+                                        get: { viewModel.launchAtLogin },
+                                        set: { _ in viewModel.toggleLaunchAtLogin() }
+                                    ))
+                                    .toggleStyle(.switch)
+
+                                    Toggle("Confirm Before Commands", isOn: Binding(
+                                        get: { viewModel.confirmBeforeExecutingCommands },
+                                        set: { _ in viewModel.toggleConfirmBeforeExecutingCommands() }
+                                    ))
+                                    .toggleStyle(.switch)
+                                }
+                            }
+
+                            SettingsCard(title: "Data", icon: "externaldrive") {
+                                HStack(spacing: 8) {
+                                    Button(action: viewModel.initiateExport) {
+                                        Label("Export", systemImage: "square.and.arrow.up")
+                                            .frame(maxWidth: .infinity)
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .disabled(viewModel.pairs.isEmpty || viewModel.isExporting)
+
+                                    Button(action: viewModel.initiateImport) {
+                                        Label("Import", systemImage: "square.and.arrow.down")
+                                            .frame(maxWidth: .infinity)
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .disabled(viewModel.isImporting)
+                                }
+                            }
+                        }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+
+                    // Key-Value Pairs Section
+                    keyValuePairsSection
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 20)
                 }
             }
-            .padding()
         }
-        .frame(minWidth: 600, minHeight: 500)
+        .background(Color(NSColor.windowBackgroundColor))
+        .frame(minWidth: 650, minHeight: 550)
         .sheet(isPresented: $showingAddSheet) {
             AddEditPairSheet(mode: .add, onSave: { key, value, isSensitive, isCommand in
                 viewModel.addPair(key: key, value: value, isSensitive: isSensitive, isCommand: isCommand)
@@ -226,6 +136,30 @@ struct SettingsView: View {
         }
     }
     
+    // MARK: - Header View
+    private var headerView: some View {
+        HStack(spacing: 12) {
+            Text("KeyVa Settings")
+                .font(.title2)
+                .fontWeight(.semibold)
+
+            Spacer()
+
+            syncStatusView
+
+            Button(action: viewModel.refreshData) {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 14, weight: .medium))
+            }
+            .buttonStyle(.borderless)
+            .help("Refresh data")
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .background(Color(NSColor.windowBackgroundColor))
+    }
+
+    // MARK: - Sync Status View
     @ViewBuilder
     private var syncStatusView: some View {
         switch viewModel.syncStatus {
@@ -234,28 +168,188 @@ struct SettingsView: View {
         case .syncing:
             HStack(spacing: 6) {
                 ProgressView()
-                    .scaleEffect(0.7)
-                Text("Syncing...")
+                    .scaleEffect(0.6)
+                    .controlSize(.small)
+                Text("Syncing")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.accentColor.opacity(0.1))
+            .cornerRadius(12)
         case .success:
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 Image(systemName: "checkmark.circle.fill")
+                    .font(.caption)
                     .foregroundColor(.green)
                 Text("Synced")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.green.opacity(0.1))
+            .cornerRadius(12)
         case .error:
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.red)
+                    .font(.caption)
+                    .foregroundColor(.orange)
                 Text("Error")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.orange.opacity(0.1))
+            .cornerRadius(12)
         }
+    }
+
+    // MARK: - Key-Value Pairs Section
+    private var keyValuePairsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Section header
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "list.bullet.rectangle")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.secondary)
+                    Text("Key-Value Pairs")
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                }
+
+                Spacer()
+
+                Text("\(viewModel.pairs.count) items")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+
+                Button(action: { showingAddSheet = true }) {
+                    Label("Add", systemImage: "plus")
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color(NSColor.controlBackgroundColor))
+
+            // Search bar
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                TextField("Filter pairs...", text: $viewModel.filterQuery)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 13))
+                if !viewModel.filterQuery.isEmpty {
+                    Button(action: { viewModel.filterQuery = "" }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(NSColor.textBackgroundColor).opacity(0.5))
+
+            Divider()
+
+            // Content
+            if viewModel.pairs.isEmpty {
+                emptyStateView(
+                    icon: "tray",
+                    title: "No key-value pairs yet",
+                    subtitle: "Click 'Add' to create your first pair"
+                )
+            } else if viewModel.filteredPairs.isEmpty {
+                emptyStateView(
+                    icon: "magnifyingglass",
+                    title: "No matching pairs",
+                    subtitle: "Try a different search term"
+                )
+            } else {
+                LazyVStack(spacing: 0) {
+                    ForEach(viewModel.filteredPairs) { pair in
+                        KeyValueRow(
+                            pair: pair,
+                            displayValue: viewModel.getDisplayValue(for: pair),
+                            onEdit: {
+                                editingPair = pair
+                                viewModel.editingPair = pair
+                            },
+                            onDelete: {
+                                pairToDelete = pair
+                            }
+                        )
+
+                        if pair.id != viewModel.filteredPairs.last?.id {
+                            Divider()
+                                .padding(.leading, 16)
+                        }
+                    }
+                }
+            }
+        }
+        .background(Color(NSColor.controlBackgroundColor))
+        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color(NSColor.separatorColor).opacity(0.5), lineWidth: 1)
+        )
+    }
+
+    // MARK: - Empty State View
+    private func emptyStateView(icon: String, title: String, subtitle: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 32))
+                .foregroundColor(.secondary.opacity(0.6))
+            Text(title)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            Text(subtitle)
+                .font(.caption)
+                .foregroundColor(.secondary.opacity(0.8))
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 150)
+    }
+}
+
+// MARK: - Settings Card Component
+struct SettingsCard<Content: View>: View {
+    let title: String
+    let icon: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(.secondary)
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+            }
+
+            content
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(NSColor.controlBackgroundColor))
+        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(Color(NSColor.separatorColor).opacity(0.5), lineWidth: 1)
+        )
     }
 }
 
@@ -264,43 +358,69 @@ struct KeyValueRow: View {
     let displayValue: String
     let onEdit: () -> Void
     let onDelete: () -> Void
-    
+
+    @State private var isHovering = false
+
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 4) {
+        HStack(spacing: 12) {
+            // Key and value
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
                     Text(pair.key)
-                        .font(.headline)
-                    
+                        .font(.system(size: 13, weight: .medium))
+                        .lineLimit(1)
+
                     if pair.isSensitive {
                         Image(systemName: "lock.fill")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.system(size: 9))
+                            .foregroundColor(.orange.opacity(0.8))
+                    }
+
+                    if pair.isCommand {
+                        Image(systemName: "terminal.fill")
+                            .font(.system(size: 9))
+                            .foregroundColor(.green.opacity(0.8))
                     }
                 }
-                
+
                 Text(displayValue)
-                    .font(.subheadline)
+                    .font(.system(size: 12))
                     .foregroundColor(.secondary)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
-            
+
             Spacer()
-            
-            HStack(spacing: 8) {
+
+            // Action buttons
+            HStack(spacing: 4) {
                 Button(action: onEdit) {
                     Image(systemName: "pencil")
+                        .font(.system(size: 11))
+                        .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.borderless)
-                
+                .contentShape(Rectangle())
+                .opacity(isHovering ? 1 : 0.5)
+
                 Button(action: onDelete) {
                     Image(systemName: "trash")
+                        .font(.system(size: 11))
+                        .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.borderless)
-                .foregroundColor(.red)
+                .foregroundColor(.red.opacity(0.8))
+                .contentShape(Rectangle())
+                .opacity(isHovering ? 1 : 0.5)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(isHovering ? Color(NSColor.controlBackgroundColor).opacity(0.5) : Color.clear)
+        .onHover { hovering in
+            withAnimation(.easeInOut(duration: 0.15)) {
+                isHovering = hovering
+            }
+        }
     }
 }
 
@@ -310,37 +430,59 @@ struct HotkeyRecorderView: View {
     let onRecord: (UInt32, UInt32) -> Void
     let onStartRecording: () -> Void
     let onCancelRecording: () -> Void
-    
+
     var body: some View {
-        HStack {
-            Text("Current Hotkey:")
-            
+        VStack(alignment: .leading, spacing: 8) {
             if isRecording {
-                HStack {
-                    ProgressView()
-                        .scaleEffect(0.7)
-                    Text("Press any key combination...")
+                ZStack {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                            .scaleEffect(0.6)
+                            .controlSize(.small)
+                        Text("Press any key combination...")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
+
+                        Spacer()
+
+                        Button("Cancel") {
+                            onCancelRecording()
+                        }
+                        .buttonStyle(.borderless)
+                        .font(.system(size: 11))
                         .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-                .background(Color.accentColor.opacity(0.1))
-                .cornerRadius(6)
-                .overlay(
+                    }
+                    .padding(10)
+                    .background(Color.accentColor.opacity(0.08))
+                    .cornerRadius(8)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(Color.accentColor.opacity(0.3), lineWidth: 1)
+                    )
+
+                    // Invisible overlay that captures keyboard input
                     HotkeyRecorderOverlay(
                         isRecording: $isRecording,
                         onRecord: onRecord,
                         onCancel: onCancelRecording
                     )
-                )
-            } else {
-                Button(config.displayString) {
-                    onStartRecording()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
-                .background(Color(NSColor.controlBackgroundColor))
-                .cornerRadius(6)
+            } else {
+                HStack(spacing: 10) {
+                    Text(config.displayString)
+                        .font(.system(size: 13, weight: .medium, design: .monospaced))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color(NSColor.textBackgroundColor))
+                        .cornerRadius(6)
+
+                    Button("Change") {
+                        onStartRecording()
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
             }
         }
     }
@@ -453,81 +595,128 @@ struct AddEditPairSheet: View {
     }
     
     var body: some View {
-        VStack(spacing: 20) {
-            Text(mode.title)
-                .font(.title2)
-                .fontWeight(.bold)
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Key:")
-                    .font(.headline)
-                TextField("e.g., email, phone, address", text: $key)
-                    .textFieldStyle(.roundedBorder)
+        VStack(spacing: 0) {
+            // Header
+            VStack(spacing: 4) {
+                Text(mode.title)
+                    .font(.title3)
+                    .fontWeight(.semibold)
             }
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Value:")
-                    .font(.headline)
-                TextEditor(text: $value)
-                    .font(.body)
-                    .frame(minHeight: 100)
-                    .border(Color.gray.opacity(0.3), width: 1)
-            }
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle(isOn: $isCommand) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "terminal.fill")
-                            .font(.caption)
-                            .foregroundColor(isCommand ? .green : .secondary)
-                        Text("Command")
-                        Text("(executable)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
+            .padding(.top, 20)
+            .padding(.bottom, 16)
+
+            // Form content
+            VStack(spacing: 16) {
+                // Key field
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Key")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .foregroundColor(.secondary)
+                    TextField("e.g., email, phone, address", text: $key)
+                        .textFieldStyle(.roundedBorder)
                 }
-                .toggleStyle(.switch)
-                
-                Text("Enable this for terminal commands. When selected, the command will be executed in a new terminal window instead of copied to clipboard.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle(isOn: $isSensitive) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "lock.fill")
-                            .font(.caption)
-                            .foregroundColor(isSensitive ? .accentColor : .secondary)
-                        Text("Sensitive Value")
-                        Text("(encrypted)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
+
+                // Value field
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Value")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .foregroundColor(.secondary)
+                    TextEditor(text: $value)
+                        .font(.system(size: 13))
+                        .frame(minHeight: 80)
+                        .padding(4)
+                        .background(Color(NSColor.textBackgroundColor))
+                        .cornerRadius(6)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(Color(NSColor.separatorColor), lineWidth: 1)
+                        )
                 }
-                .toggleStyle(.switch)
-                
-                Text("Enable this for passwords, API keys, or other sensitive data. Values will be encrypted and displayed as •••••.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+
+                // Options section
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Options")
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .foregroundColor(.secondary)
+
+                    // Command toggle
+                    HStack {
+                        Toggle(isOn: $isCommand) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "terminal.fill")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(isCommand ? .green : .secondary)
+                                    .frame(width: 16)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text("Command")
+                                        .font(.system(size: 13))
+                                    Text("Opens a new Terminal window and runs this value as a shell command")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                    }
+                    .padding(10)
+                    .background(Color(NSColor.controlBackgroundColor).opacity(0.5))
+                    .cornerRadius(8)
+
+                    // Sensitive toggle
+                    HStack {
+                        Toggle(isOn: $isSensitive) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 11))
+                                    .foregroundColor(isSensitive ? .orange : .secondary)
+                                    .frame(width: 16)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text("Sensitive")
+                                        .font(.system(size: 13))
+                                    Text("Securely stored with encryption, value hidden until used")
+                                        .font(.system(size: 11))
+                                        .foregroundColor(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                    }
+                    .padding(10)
+                    .background(Color(NSColor.controlBackgroundColor).opacity(0.5))
+                    .cornerRadius(8)
+                }
             }
-            
+            .padding(.horizontal, 20)
+
+            Spacer()
+
+            // Footer buttons
             HStack {
                 Button("Cancel", action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                
+
                 Spacer()
-                
+
                 Button("Save") {
                     onSave(key, value, isSensitive, isCommand)
                 }
                 .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
                 .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                          value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .padding(20)
+            .background(Color(NSColor.windowBackgroundColor))
         }
-        .padding()
-        .frame(width: 400)
+        .frame(width: 420, height: 480)
+        .background(Color(NSColor.windowBackgroundColor))
     }
 }
 

@@ -164,7 +164,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             
             let window = NSWindow(contentViewController: hostingController)
             window.title = "KeyVa Settings"
-            window.setContentSize(NSSize(width: 600, height: 500))
+            window.setContentSize(NSSize(width: 650, height: 550))
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.center()
             window.setFrameAutosaveName("Settings")
