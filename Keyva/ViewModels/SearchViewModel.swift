@@ -11,6 +11,8 @@ class SearchViewModel: ObservableObject {
     
     var onClose: (() -> Void)?
     var onAddPair: (() -> Void)?
+    var onAnimatedClose: ((KeyValuePair, String, CGRect) -> Void)?
+    var rowFrames: [Int: CGRect] = [:]
     
     private let cloudKitService = CloudKitService.shared
     private let searchService = SearchService.shared
@@ -83,6 +85,10 @@ class SearchViewModel: ObservableObject {
     }
     
     func selectPair(_ pair: KeyValuePair) {
+        // Update selected index to match the clicked pair
+        if let index = filteredPairs.firstIndex(where: { $0.id == pair.id }) {
+            selectedIndex = index
+        }
         handlePairSelection(pair)
     }
     
@@ -103,9 +109,16 @@ class SearchViewModel: ObservableObject {
                 self.onClose?()
             }
         } else {
-            // Copy to clipboard as before
+            // Copy to clipboard
             clipboardService.copy(actualValue)
-            onClose?()
+            // Use animated close if enabled and available, otherwise regular close
+            let animationEnabled = UserDefaults.standard.object(forKey: "copyAnimationEnabled") as? Bool ?? true
+            let rowFrame = rowFrames[selectedIndex] ?? .zero
+            if animationEnabled, let onAnimatedClose = onAnimatedClose {
+                onAnimatedClose(pair, getDisplayValue(for: pair), rowFrame)
+            } else {
+                onClose?()
+            }
         }
     }
     

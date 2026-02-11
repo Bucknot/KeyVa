@@ -44,6 +44,7 @@ class SettingsViewModel: ObservableObject {
     @Published var editingPair: KeyValuePair?
     @Published var launchAtLogin: Bool
     @Published var confirmBeforeExecutingCommands: Bool
+    @Published var copyAnimationEnabled: Bool
 
     // Filter state
     @Published var filterQuery: String = ""
@@ -76,6 +77,7 @@ class SettingsViewModel: ObservableObject {
         self.hotkeyConfig = hotkeyService.getCurrentConfig()
         self.launchAtLogin = launchAtLoginService.isEnabled
         self.confirmBeforeExecutingCommands = terminalService.shouldConfirmBeforeExecuting
+        self.copyAnimationEnabled = UserDefaults.standard.object(forKey: "copyAnimationEnabled") as? Bool ?? true
         
         // Subscribe to CloudKit updates
         cloudKitService.$pairs
@@ -103,6 +105,11 @@ class SettingsViewModel: ObservableObject {
     func toggleConfirmBeforeExecutingCommands() {
         confirmBeforeExecutingCommands.toggle()
         terminalService.setConfirmBeforeExecuting(confirmBeforeExecutingCommands)
+    }
+    
+    func toggleCopyAnimation() {
+        copyAnimationEnabled.toggle()
+        UserDefaults.standard.set(copyAnimationEnabled, forKey: "copyAnimationEnabled")
     }
     
     // MARK: - Hotkey Management

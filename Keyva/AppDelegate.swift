@@ -223,6 +223,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         searchViewModel.onAddPair = { [weak self] in
             self?.openAddPair()
         }
+        searchViewModel.onAnimatedClose = { [weak self] pair, displayValue, rowFrame in
+            self?.closeSearchWithCopyAnimation(pair: pair, displayValue: displayValue, rowFrame: rowFrame)
+        }
         
         let searchView = SearchView()
             .environmentObject(searchViewModel)
@@ -316,6 +319,111 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 self?.searchWindow = nil
             }
         }
+    }
+    
+    private func closeSearchWithCopyAnimation(pair: KeyValuePair, displayValue: String, rowFrame: CGRect) {
+        guard let window = searchWindow else {
+            closeSearch()
+            return
+        }
+        
+        // Remove event monitor immediately to prevent double-triggers
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
+        }
+        
+        // Prevent windowDidResignKey from interfering during animation
+        window.delegate = nil
+        
+        // Get target: top center of screen (menu bar area)
+        guard let screen = NSScreen.main else {
+            closeSearch()
+            return
+        }
+        let targetPoint = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 12)
+        
+        // Convert SwiftUI frame (origin at top-left, y down) to screen coords (origin at bottom-left, y up)
+        let windowFrame = window.frame
+        let rowWidth: CGFloat = 560
+        let rowDisplayHeight: CGFloat = 70
+        
+        let rowScreenX: CGFloat
+        let rowScreenY: CGFloat
+        
+        if rowFrame != .zero {
+            // Use actual position from GeometryReader
+            rowScreenX = windowFrame.origin.x + rowFrame.midX - rowWidth / 2
+            rowScreenY = windowFrame.maxY - rowFrame.midY - rowDisplayHeight / 2
+        } else {
+            // Fallback: center of window
+            rowScreenX = windowFrame.midX - rowWidth / 2
+            rowScreenY = windowFrame.midY - rowDisplayHeight / 2
+        }
+        
+        // Create SwiftUI row view and render to bitmap for smooth animation
+        let rowView = SearchResultRow(pair: pair, displayValue: displayValue, isSelected: true)
+            .frame(width: rowWidth, height: rowDisplayHeight)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        
+        let renderView = NSHostingView(rootView: AnyView(rowView))
+        renderView.frame = NSRect(origin: .zero, size: NSSize(width: rowWidth, height: rowDisplayHeight))
+        
+        // Snapshot the rendered view for smooth scaling animation
+        guard let bitmapRep = renderView.bitmapImageRepForCachingDisplay(in: renderView.bounds) else {
+            closeSearch()
+            return
+        }
+        renderView.cacheDisplay(in: renderView.bounds, to: bitmapRep)
+        let snapshotImage = NSImage(size: renderView.bounds.size)
+        snapshotImage.addRepresentation(bitmapRep)
+        
+        // Create overlay window for the flying row
+        let startFrame = NSRect(x: rowScreenX, y: rowScreenY, width: rowWidth, height: rowDisplayHeight)
+        let overlayWindow = NSWindow(
+            contentRect: startFrame,
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        overlayWindow.backgroundColor = .clear
+        overlayWindow.isOpaque = false
+        overlayWindow.hasShadow = false
+        overlayWindow.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        
+        let imageView = NSImageView(frame: NSRect(origin: .zero, size: startFrame.size))
+        imageView.image = snapshotImage
+        imageView.imageScaling = .scaleAxesIndependently
+        overlayWindow.contentView = imageView
+        overlayWindow.orderFront(nil)
+        
+        // Target: small, at top center of screen
+        let targetSize = NSSize(width: 40, height: 24)
+        let targetFrame = NSRect(
+            x: targetPoint.x - targetSize.width / 2,
+            y: targetPoint.y - targetSize.height / 2,
+            width: targetSize.width,
+            height: targetSize.height
+        )
+        
+        // Quick fade for the search window
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.12
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            window.animator().alphaValue = 0
+        })
+        
+        // Longer, smoother suck animation for the flying row
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.35
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            overlayWindow.animator().setFrame(targetFrame, display: true)
+            overlayWindow.animator().alphaValue = 0
+        }, completionHandler: { [weak self] in
+            overlayWindow.orderOut(nil)
+            self?.searchWindow?.alphaValue = 1
+            self?.closeSearch()
+        })
     }
     
     func applicationWillTerminate(_ notification: Notification) {

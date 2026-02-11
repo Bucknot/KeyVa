@@ -17,33 +17,39 @@ struct SettingsView: View {
                 VStack(spacing: 16) {
                     // Settings cards in a horizontal layout
                     HStack(alignment: .top, spacing: 16) {
-                        // Left column: Hotkey
-                        SettingsCard(title: "Global Hotkey", icon: "keyboard") {
-                            HotkeyRecorderView(
-                                config: $viewModel.hotkeyConfig,
-                                isRecording: $viewModel.isRecordingHotkey,
-                                onRecord: viewModel.recordHotkey,
-                                onStartRecording: viewModel.startRecordingHotkey,
-                                onCancelRecording: viewModel.cancelRecording
-                            )
+                        // Left column: Preferences
+                        SettingsCard(title: "Preferences", icon: "gearshape") {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Toggle("Launch at Login", isOn: Binding(
+                                    get: { viewModel.launchAtLogin },
+                                    set: { _ in viewModel.toggleLaunchAtLogin() }
+                                ))
+                                .toggleStyle(.switch)
+
+                                Toggle("Confirm Before Commands", isOn: Binding(
+                                    get: { viewModel.confirmBeforeExecutingCommands },
+                                    set: { _ in viewModel.toggleConfirmBeforeExecutingCommands() }
+                                ))
+                                .toggleStyle(.switch)
+
+                                Toggle("Copy Animation", isOn: Binding(
+                                    get: { viewModel.copyAnimationEnabled },
+                                    set: { _ in viewModel.toggleCopyAnimation() }
+                                ))
+                                .toggleStyle(.switch)
+                            }
                         }
 
-                        // Right column: Preferences & Data Management
+                        // Right column: Hotkey & Data Management
                         VStack(spacing: 16) {
-                            SettingsCard(title: "Preferences", icon: "gearshape") {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    Toggle("Launch at Login", isOn: Binding(
-                                        get: { viewModel.launchAtLogin },
-                                        set: { _ in viewModel.toggleLaunchAtLogin() }
-                                    ))
-                                    .toggleStyle(.switch)
-
-                                    Toggle("Confirm Before Commands", isOn: Binding(
-                                        get: { viewModel.confirmBeforeExecutingCommands },
-                                        set: { _ in viewModel.toggleConfirmBeforeExecutingCommands() }
-                                    ))
-                                    .toggleStyle(.switch)
-                                }
+                            SettingsCard(title: "Global Hotkey", icon: "keyboard") {
+                                HotkeyRecorderView(
+                                    config: $viewModel.hotkeyConfig,
+                                    isRecording: $viewModel.isRecordingHotkey,
+                                    onRecord: viewModel.recordHotkey,
+                                    onStartRecording: viewModel.startRecordingHotkey,
+                                    onCancelRecording: viewModel.cancelRecording
+                                )
                             }
 
                             SettingsCard(title: "Data", icon: "externaldrive") {

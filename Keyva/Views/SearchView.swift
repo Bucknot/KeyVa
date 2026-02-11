@@ -1,6 +1,13 @@
 import SwiftUI
 import AppKit
 
+private struct RowFrameKey: PreferenceKey {
+    nonisolated(unsafe) static var defaultValue: [Int: CGRect] = [:]
+    static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    }
+}
+
 struct SearchView: View {
     @EnvironmentObject var viewModel: SearchViewModel
     
@@ -50,6 +57,12 @@ struct SearchView: View {
                                     isSelected: index == viewModel.selectedIndex
                                 )
                                 .id(index)
+                                .background(
+                                    GeometryReader { geo in
+                                        Color.clear
+                                            .preference(key: RowFrameKey.self, value: [index: geo.frame(in: .named("searchWindow"))])
+                                    }
+                                )
                                 .onTapGesture {
                                     viewModel.selectPair(pair)
                                 }
@@ -87,6 +100,10 @@ struct SearchView: View {
         .cornerRadius(20)
         .shadow(color: Color.black.opacity(0.3), radius: 40, x: 0, y: 20)
         .frame(width: 600, height: 400)
+        .coordinateSpace(name: "searchWindow")
+        .onPreferenceChange(RowFrameKey.self) { frames in
+            viewModel.rowFrames = frames
+        }
     }
 }
 

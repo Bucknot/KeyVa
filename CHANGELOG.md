@@ -5,6 +5,15 @@ All notable changes to KeyVa will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-02-11
+
+### Added
+- **Copy Animation** - When selecting a key-value pair, the selected row visually flies up toward the menu bar while the search window fades out, providing clear feedback that the value was copied
+- **Copy Animation Toggle** - New setting in Preferences to enable/disable the copy animation (enabled by default)
+
+### Changed
+- **Settings Layout** - Swapped Preferences and Global Hotkey card positions to minimize empty space
+
 ## [1.2.0] - 2026-02-05
 
 ### Changed
