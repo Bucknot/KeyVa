@@ -37,6 +37,26 @@ struct SettingsView: View {
                                     set: { _ in viewModel.toggleCopyAnimation() }
                                 ))
                                 .toggleStyle(.switch)
+                                
+                                Divider()
+                                    .padding(.vertical, 2)
+                                
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Terminal App")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundColor(.secondary)
+                                    Picker("", selection: Binding(
+                                        get: { viewModel.preferredTerminal },
+                                        set: { viewModel.savePreferredTerminal($0) }
+                                    )) {
+                                        ForEach(viewModel.availableTerminals) { app in
+                                            Text(app.displayName).tag(app)
+                                        }
+                                    }
+                                    .labelsHidden()
+                                    .pickerStyle(.menu)
+                                    .controlSize(.small)
+                                }
                             }
                         }
 

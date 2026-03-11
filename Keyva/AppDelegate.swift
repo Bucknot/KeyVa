@@ -264,8 +264,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         setupEventMonitor(for: searchViewModel)
         
         // Show window and make it key to receive keyboard input
+        window.alphaValue = 0.0
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.15
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            window.animator().alphaValue = 1.0
+        }
     }
     
     private func setupEventMonitor(for viewModel: SearchViewModel) {
@@ -311,12 +318,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // Hide and close window
         if let window = searchWindow {
-            window.orderOut(nil)
-            
-            // Delay the actual close to let SwiftUI finish any pending updates
-            DispatchQueue.main.async { [weak self] in
-                window.close()
-                self?.searchWindow = nil
+            NSAnimationContext.runAnimationGroup({ context in
+                context.duration = 0.17
+                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                window.animator().alphaValue = 0.0
+            }) { [weak self] in
+                window.orderOut(nil)
+                
+                // Delay the actual close to let SwiftUI finish any pending updates
+                DispatchQueue.main.async {
+                    window.close()
+                    self?.searchWindow = nil
+                }
             }
         }
     }
@@ -408,8 +421,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         // Quick fade for the search window
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.12
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            context.duration = 0.17
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             window.animator().alphaValue = 0
         })
         
@@ -421,8 +434,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             overlayWindow.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
             overlayWindow.orderOut(nil)
-            self?.searchWindow?.alphaValue = 1
+            // Restore alpha after close is finished.
+            // window is released when closed, but since we reuse it we should set alpha to 1 just in case,
+            // but we shouldn't do it before it's actually closed otherwise we'll see a flicker.
+            // Let `closeSearch` handle the actual wind-down, we just need to ensure the order out finishes.
+            self?.searchWindow?.alphaValue = 0 // Keep alpha 0 until it's actually closed
             self?.closeSearch()
+            
+            // Dispatch to next run loop to clean up and restore alpha in anticipation of next time
+            DispatchQueue.main.async {
+                self?.searchWindow?.alphaValue = 1
+            }
         })
     }
     

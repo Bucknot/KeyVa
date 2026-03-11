@@ -1,12 +1,56 @@
 import Foundation
 import AppKit
 
+enum TerminalApp: String, CaseIterable, Identifiable, Codable {
+    case systemDefault
+    case terminal
+    case iterm
+    case warp
+    case alacritty
+    case kitty
+    case wezterm
+    case ghostty
+    
+    var id: String { rawValue }
+    
+    var displayName: String {
+        switch self {
+        case .systemDefault: return "System Default"
+        case .terminal: return "Terminal (macOS)"
+        case .iterm: return "iTerm2"
+        case .warp: return "Warp"
+        case .alacritty: return "Alacritty"
+        case .kitty: return "Kitty"
+        case .wezterm: return "WezTerm"
+        case .ghostty: return "Ghostty"
+        }
+    }
+    
+    var bundleIdentifier: String? {
+        switch self {
+        case .systemDefault: return nil
+        case .terminal: return "com.apple.Terminal"
+        case .iterm: return "com.googlecode.iterm2"
+        case .warp: return "dev.warp.Warp-Stable"
+        case .alacritty: return "org.alacritty"
+        case .kitty: return "net.kovidgoyal.kitty"
+        case .wezterm: return "com.github.wez.wezterm"
+        case .ghostty: return "com.mitchellh.ghostty"
+        }
+    }
+    
+    var isInstalled: Bool {
+        guard let bundleId = bundleIdentifier else { return true }
+        return NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) != nil
+    }
+}
+
 class TerminalService {
     nonisolated(unsafe) static let shared = TerminalService()
     
     private init() {}
     
-    /// Executes a command in the user's default terminal (Terminal.app)
+    /// Executes a command in the user's default terminal
     /// - Parameter command: The command string to execute
     /// - Returns: True if the terminal was successfully opened, false otherwise
     @MainActor
@@ -14,50 +58,8 @@ class TerminalService {
     func executeInTerminal(_ command: String) -> Bool {
         print("🔵 Attempting to execute command: \(command)")
         
-        // Try AppleScript first (requires Automation permission)
-        if executeViaAppleScript(command) {
-            return true
-        }
-        
-        print("⚠️ AppleScript failed, trying Process method...")
-        
-        // Fallback: Use Process to launch Terminal with the command
+        // Use Process to launch default terminal with the command
         return executeViaProcess(command)
-    }
-    
-    private func executeViaAppleScript(_ command: String) -> Bool {
-        // Escape backslashes first, then double quotes
-        let escapedCommand = command
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-        
-        let script = """
-        tell application "Terminal"
-            activate
-            do script "\(escapedCommand)"
-        end tell
-        """
-        
-        print("🔵 AppleScript:\n\(script)")
-        
-        guard let appleScript = NSAppleScript(source: script) else {
-            print("❌ Failed to create AppleScript")
-            return false
-        }
-        
-        var error: NSDictionary?
-        let result = appleScript.executeAndReturnError(&error)
-        
-        if let error = error {
-            print("❌ AppleScript failed: \(error)")
-            if let message = error["NSAppleScriptErrorMessage"] as? String {
-                print("❌ Error message: \(message)")
-            }
-            return false
-        }
-        
-        print("✅ Successfully executed via AppleScript")
-        return true
     }
     
     private func executeViaProcess(_ command: String) -> Bool {
@@ -96,10 +98,19 @@ class TerminalService {
             try scriptContent.write(to: scriptPath, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptPath.path)
             
-            // Open Terminal with the script
+            // Open the appropriate terminal with the script
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            process.arguments = ["-a", "Terminal", scriptPath.path]
+            
+            let preferred = preferredTerminal
+            if preferred != .systemDefault, let bundleId = preferred.bundleIdentifier, let appUrl = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) {
+                // If a specific terminal is selected and installed, use it explicitly
+                process.arguments = ["-a", appUrl.path, scriptPath.path]
+                print("🔵 Using preferred terminal: \(preferred.displayName) at \(appUrl.path)")
+            } else {
+                process.arguments = [scriptPath.path]
+                print("🔵 Using system default terminal")
+            }
             
             try process.run()
             
@@ -108,7 +119,7 @@ class TerminalService {
                 try? FileManager.default.removeItem(at: scriptPath)
             }
             
-            print("✅ Successfully launched Terminal via Process")
+            print("✅ Successfully launched default terminal via Process")
             return true
         } catch {
             print("❌ Process method failed: \(error)")
@@ -161,6 +172,25 @@ class TerminalService {
     /// Sets whether to confirm before executing commands
     func setConfirmBeforeExecuting(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: "confirmBeforeExecutingCommands")
+    }
+
+    /// Gets or sets the preferred terminal application
+    var preferredTerminal: TerminalApp {
+        get {
+            if let rawValue = UserDefaults.standard.string(forKey: "preferredTerminalApp"),
+               let app = TerminalApp(rawValue: rawValue) {
+                return app
+            }
+            return .systemDefault
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: "preferredTerminalApp")
+        }
+    }
+    
+    /// Gets a list of installed terminal applications including the system default
+    var availableTerminals: [TerminalApp] {
+        TerminalApp.allCases.filter { $0.isInstalled }
     }
 }
 

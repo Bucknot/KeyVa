@@ -45,6 +45,8 @@ class SettingsViewModel: ObservableObject {
     @Published var launchAtLogin: Bool
     @Published var confirmBeforeExecutingCommands: Bool
     @Published var copyAnimationEnabled: Bool
+    @Published var preferredTerminal: TerminalApp
+    @Published var availableTerminals: [TerminalApp] = []
 
     // Filter state
     @Published var filterQuery: String = ""
@@ -79,6 +81,9 @@ class SettingsViewModel: ObservableObject {
         self.confirmBeforeExecutingCommands = terminalService.shouldConfirmBeforeExecuting
         self.copyAnimationEnabled = UserDefaults.standard.object(forKey: "copyAnimationEnabled") as? Bool ?? true
         
+        self.preferredTerminal = terminalService.preferredTerminal
+        self.availableTerminals = terminalService.availableTerminals
+        
         // Subscribe to CloudKit updates
         cloudKitService.$pairs
             .assign(to: &$pairs)
@@ -110,6 +115,11 @@ class SettingsViewModel: ObservableObject {
     func toggleCopyAnimation() {
         copyAnimationEnabled.toggle()
         UserDefaults.standard.set(copyAnimationEnabled, forKey: "copyAnimationEnabled")
+    }
+    
+    func savePreferredTerminal(_ app: TerminalApp) {
+        preferredTerminal = app
+        terminalService.preferredTerminal = app
     }
     
     // MARK: - Hotkey Management
