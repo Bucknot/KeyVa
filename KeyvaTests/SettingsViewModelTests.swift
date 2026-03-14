@@ -64,7 +64,7 @@ final class SettingsViewModelTests: XCTestCase {
             }
             .store(in: &cancellables)
         
-        viewModel.addPair(key: "", value: "test value", isSensitive: false, isCommand: false)
+        viewModel.addPair(key: "", value: "test value", isSensitive: false, isCommand: false, acceptsInput: false)
 
         wait(for: [expectation], timeout: 1.0)
         XCTAssertTrue(viewModel.alertMessage.contains("Key"))
@@ -83,7 +83,7 @@ final class SettingsViewModelTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        viewModel.addPair(key: "test key", value: "", isSensitive: false, isCommand: false)
+        viewModel.addPair(key: "test key", value: "", isSensitive: false, isCommand: false, acceptsInput: false)
 
         wait(for: [expectation], timeout: 1.0)
         XCTAssertTrue(viewModel.alertMessage.contains("Value"))
@@ -102,7 +102,7 @@ final class SettingsViewModelTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        viewModel.addPair(key: "   ", value: "test", isSensitive: false, isCommand: false)
+        viewModel.addPair(key: "   ", value: "test", isSensitive: false, isCommand: false, acceptsInput: false)
 
         wait(for: [expectation], timeout: 1.0)
         XCTAssertTrue(viewModel.showAlert)

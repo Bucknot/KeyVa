@@ -104,16 +104,16 @@ struct SettingsView: View {
         .background(Color(NSColor.windowBackgroundColor))
         .frame(minWidth: 650, minHeight: 550)
         .sheet(isPresented: $showingAddSheet) {
-            AddEditPairSheet(mode: .add, onSave: { key, value, isSensitive, isCommand in
-                viewModel.addPair(key: key, value: value, isSensitive: isSensitive, isCommand: isCommand)
+            AddEditPairSheet(mode: .add, onSave: { key, value, isSensitive, isCommand, acceptsInput in
+                viewModel.addPair(key: key, value: value, isSensitive: isSensitive, isCommand: isCommand, acceptsInput: acceptsInput)
                 showingAddSheet = false
             }, onCancel: {
                 showingAddSheet = false
             })
         }
         .sheet(item: $editingPair) { pair in
-            AddEditPairSheet(mode: .edit(pair), onSave: { key, value, isSensitive, isCommand in
-                viewModel.updatePair(pair, key: key, value: value, isSensitive: isSensitive, isCommand: isCommand)
+            AddEditPairSheet(mode: .edit(pair), onSave: { key, value, isSensitive, isCommand, acceptsInput in
+                viewModel.updatePair(pair, key: key, value: value, isSensitive: isSensitive, isCommand: isCommand, acceptsInput: acceptsInput)
                 editingPair = nil
                 viewModel.editingPair = nil
             }, onCancel: {
@@ -586,15 +586,16 @@ struct AddEditPairSheet: View {
     }
     
     let mode: Mode
-    let onSave: (String, String, Bool, Bool) -> Void
+    let onSave: (String, String, Bool, Bool, Bool) -> Void
     let onCancel: () -> Void
     
     @State private var key: String
     @State private var value: String
     @State private var isSensitive: Bool
     @State private var isCommand: Bool
+    @State private var acceptsInput: Bool
     
-    init(mode: Mode, onSave: @escaping (String, String, Bool, Bool) -> Void, onCancel: @escaping () -> Void) {
+    init(mode: Mode, onSave: @escaping (String, String, Bool, Bool, Bool) -> Void, onCancel: @escaping () -> Void) {
         self.mode = mode
         self.onSave = onSave
         self.onCancel = onCancel
@@ -605,10 +606,12 @@ struct AddEditPairSheet: View {
             _value = State(initialValue: "")
             _isSensitive = State(initialValue: false)
             _isCommand = State(initialValue: false)
+            _acceptsInput = State(initialValue: false)
         case .edit(let pair):
             _key = State(initialValue: pair.key)
             _isSensitive = State(initialValue: pair.isSensitive)
             _isCommand = State(initialValue: pair.isCommand)
+            _acceptsInput = State(initialValue: pair.acceptsInput)
             
             // Decrypt value if sensitive for editing
             if pair.isSensitive {
@@ -669,25 +672,54 @@ struct AddEditPairSheet: View {
                         .foregroundColor(.secondary)
 
                     // Command toggle
-                    HStack {
-                        Toggle(isOn: $isCommand) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "terminal.fill")
-                                    .font(.system(size: 11))
-                                    .foregroundColor(isCommand ? .green : .secondary)
-                                    .frame(width: 16)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text("Command")
-                                        .font(.system(size: 13))
-                                    Text("Opens a new Terminal window and runs this value as a shell command")
+                    VStack(spacing: 8) {
+                        HStack {
+                            Toggle(isOn: $isCommand) {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "terminal.fill")
                                         .font(.system(size: 11))
-                                        .foregroundColor(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
+                                        .foregroundColor(isCommand ? .green : .secondary)
+                                        .frame(width: 16)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text("Command")
+                                            .font(.system(size: 13))
+                                        Text("Opens a new Terminal window and runs this value as a shell command")
+                                            .font(.system(size: 11))
+                                            .foregroundColor(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
                         }
-                        .toggleStyle(.switch)
-                        .controlSize(.small)
+                        
+                        if isCommand {
+                            Divider()
+                                .padding(.horizontal, 4)
+                            
+                            HStack {
+                                Toggle(isOn: $acceptsInput) {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "keyboard")
+                                            .font(.system(size: 11))
+                                            .foregroundColor(acceptsInput ? .blue : .secondary)
+                                            .frame(width: 16)
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text("Accepts Input")
+                                                .font(.system(size: 13))
+                                            Text("Prompts for input before executing. Use {{{input}}} in the value above.")
+                                                .font(.system(size: 11))
+                                                .foregroundColor(.secondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
+                                }
+                                .toggleStyle(.switch)
+                                .controlSize(.small)
+                            }
+                            .padding(.leading, 8)
+                        }
                     }
                     .padding(10)
                     .background(Color(NSColor.controlBackgroundColor).opacity(0.5))
@@ -731,7 +763,7 @@ struct AddEditPairSheet: View {
                 Spacer()
 
                 Button("Save") {
-                    onSave(key, value, isSensitive, isCommand)
+                    onSave(key, value, isSensitive, isCommand, acceptsInput)
                 }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
@@ -741,8 +773,9 @@ struct AddEditPairSheet: View {
             .padding(20)
             .background(Color(NSColor.windowBackgroundColor))
         }
-        .frame(width: 420, height: 480)
+        .frame(width: 420, height: isCommand ? 520 : 480)
         .background(Color(NSColor.windowBackgroundColor))
+        .animation(.easeInOut(duration: 0.2), value: isCommand)
     }
 }
 

@@ -6,14 +6,16 @@ struct KeyValuePair: Identifiable, Codable, Hashable {
     var value: String // Encrypted Base64 if isSensitive=true, plain text otherwise
     var isSensitive: Bool
     var isCommand: Bool
+    var acceptsInput: Bool
     var modifiedDate: Date
     
-    init(id: String = UUID().uuidString, key: String, value: String, isSensitive: Bool = false, isCommand: Bool = false, modifiedDate: Date = Date()) {
+    init(id: String = UUID().uuidString, key: String, value: String, isSensitive: Bool = false, isCommand: Bool = false, acceptsInput: Bool = false, modifiedDate: Date = Date()) {
         self.id = id
         self.key = key
         self.value = value
         self.isSensitive = isSensitive
         self.isCommand = isCommand
+        self.acceptsInput = acceptsInput
         self.modifiedDate = modifiedDate
     }
     
@@ -28,6 +30,9 @@ struct KeyValuePair: Identifiable, Codable, Hashable {
         
         // Handle missing isCommand field for backward compatibility
         isCommand = try container.decodeIfPresent(Bool.self, forKey: .isCommand) ?? false
+        
+        // Handle missing acceptsInput field for backward compatibility
+        acceptsInput = try container.decodeIfPresent(Bool.self, forKey: .acceptsInput) ?? false
         
         modifiedDate = try container.decode(Date.self, forKey: .modifiedDate)
     }

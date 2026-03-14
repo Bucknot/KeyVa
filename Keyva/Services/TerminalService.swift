@@ -48,6 +48,10 @@ enum TerminalApp: String, CaseIterable, Identifiable, Codable {
 class TerminalService {
     nonisolated(unsafe) static let shared = TerminalService()
     
+    // Properties for testing
+    var isTestingMode = false
+    var lastExecutedCommand: String? = nil
+    
     private init() {}
     
     /// Executes a command in the user's default terminal
@@ -56,6 +60,11 @@ class TerminalService {
     @MainActor
     @discardableResult
     func executeInTerminal(_ command: String) -> Bool {
+        if isTestingMode {
+            lastExecutedCommand = command
+            return true
+        }
+        
         print("🔵 Attempting to execute command: \(command)")
         
         // Use Process to launch default terminal with the command
@@ -134,6 +143,11 @@ class TerminalService {
     ///   - onCancel: Callback when user cancels
     @MainActor
     func showConfirmationDialog(for command: String, onConfirm: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        if isTestingMode {
+            onConfirm()
+            return
+        }
+        
         // Ensure we're on the main thread and the app is active
         NSApp.activate(ignoringOtherApps: true)
         

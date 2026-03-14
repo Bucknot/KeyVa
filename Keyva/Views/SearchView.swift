@@ -104,6 +104,18 @@ struct SearchView: View {
         .onPreferenceChange(RowFrameKey.self) { frames in
             viewModel.rowFrames = frames
         }
+        .overlay(
+            Group {
+                if let command = viewModel.pendingInputCommand {
+                    CommandInputOverlay(
+                        command: command,
+                        inputText: $viewModel.commandInputText,
+                        onCommit: { viewModel.executeCommandWithInput() },
+                        onCancel: { viewModel.cancelCommandInput() }
+                    )
+                }
+            }
+        )
     }
 }
 
@@ -270,5 +282,158 @@ struct SearchResultRow: View {
                 .fill(isSelected ? Color.accentColor : Color.clear)
         )
         .contentShape(Rectangle())
+    }
+}
+
+// Custom text field delegate for the input overlay
+class OverlayTextFieldDelegate: NSObject, NSTextFieldDelegate {
+    var onEscape: (() -> Void)?
+    
+    // Intercept Escape key
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        if commandSelector == #selector(NSResponder.cancelOperation(_:)) {
+            onEscape?()
+            return true
+        }
+        return false
+    }
+}
+
+struct OverlayTextField: NSViewRepresentable {
+    @Binding var text: String
+    var placeholder: String
+    var onCommit: () -> Void
+    var onCancel: () -> Void
+    
+    func makeNSView(context: Context) -> NSTextField {
+        let textField = NSTextField(string: "")
+        textField.delegate = context.coordinator
+        textField.placeholderAttributedString = NSAttributedString(string: placeholder, attributes: [.foregroundColor: NSColor.lightGray])
+        textField.textColor = .white
+        textField.isBordered = false
+        textField.backgroundColor = .clear
+        textField.focusRingType = .none
+        textField.font = NSFont.systemFont(ofSize: 16)
+        
+        // Use a forwarding handler that always reads the latest callback from the coordinator
+        let coordinator = context.coordinator
+        let targetAction = TargetActionHandler { [weak coordinator] in
+            coordinator?.parent.onCommit()
+        }
+        context.coordinator.targetAction = targetAction
+        textField.target = targetAction
+        textField.action = #selector(TargetActionHandler.performAction)
+        
+        context.coordinator.onEscape = { [weak coordinator] in
+            coordinator?.parent.onCancel()
+        }
+        
+        // Focus the text field
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            if let window = textField.window {
+                window.makeFirstResponder(textField)
+            }
+        }
+        return textField
+    }
+    
+    func updateNSView(_ nsView: NSTextField, context: Context) {
+        // Always update the coordinator's parent so closures stay fresh
+        context.coordinator.parent = self
+        if nsView.stringValue != text {
+            nsView.stringValue = text
+        }
+    }
+    
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+    
+    class Coordinator: OverlayTextFieldDelegate {
+        var parent: OverlayTextField
+        var targetAction: TargetActionHandler?
+        
+        init(_ parent: OverlayTextField) {
+            self.parent = parent
+        }
+        
+        func controlTextDidChange(_ obj: Notification) {
+            guard let textField = obj.object as? NSTextField else { return }
+            parent.text = textField.stringValue
+        }
+    }
+    
+    class TargetActionHandler: NSObject {
+        let action: () -> Void
+        init(action: @escaping () -> Void) {
+            self.action = action
+        }
+        @objc func performAction() {
+            action()
+        }
+    }
+}
+
+struct CommandInputOverlay: View {
+    let command: KeyValuePair
+    @Binding var inputText: String
+    let onCommit: () -> Void
+    let onCancel: () -> Void
+    
+    var body: some View {
+        ZStack {
+            // Darker background to blur/dim the search results
+            Color.black.opacity(0.4)
+                .edgesIgnoringSafeArea(.all)
+                .onTapGesture {
+                    onCancel()
+                }
+            
+            VStack(spacing: 16) {
+                HStack(spacing: 8) {
+                    Image(systemName: "terminal.fill")
+                        .foregroundColor(.green)
+                    Text(command.key)
+                        .font(.headline)
+                        .foregroundColor(.white)
+                }
+                
+                Text(command.value)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                
+                HStack {
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(.secondary)
+                    
+                    OverlayTextField(
+                        text: $inputText,
+                        placeholder: "Enter command input...",
+                        onCommit: onCommit,
+                        onCancel: onCancel
+                    )
+                    .frame(height: 24)
+                }
+                .padding()
+                .background(Color(NSColor.controlBackgroundColor).opacity(0.5))
+                .cornerRadius(8)
+                
+                HStack {
+                    Text("ESC to cancel")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text("ENTER to run")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .padding(24)
+            .background(Color(NSColor.windowBackgroundColor))
+            .cornerRadius(12)
+            .shadow(radius: 20)
+            .frame(width: 400)
+        }
     }
 }

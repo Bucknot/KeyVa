@@ -8,6 +8,8 @@ class SearchViewModel: ObservableObject {
     @Published var filteredPairs: [KeyValuePair] = []
     @Published var selectedIndex = 0
     @Published var shouldClose = false
+    @Published var pendingInputCommand: KeyValuePair? = nil
+    @Published var commandInputText: String = ""
     
     var onClose: (() -> Void)?
     var onAddPair: (() -> Void)?
@@ -23,12 +25,22 @@ class SearchViewModel: ObservableObject {
     
     init() {
         // Subscribe to search text changes
-        $searchText
-            .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main)
-            .sink { [weak self] query in
-                self?.performSearch(query)
-            }
-            .store(in: &cancellables)
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        
+        if isRunningTests {
+            $searchText
+                .sink { [weak self] query in
+                    self?.performSearch(query)
+                }
+                .store(in: &cancellables)
+        } else {
+            $searchText
+                .debounce(for: .milliseconds(100), scheduler: DispatchQueue.main)
+                .sink { [weak self] query in
+                    self?.performSearch(query)
+                }
+                .store(in: &cancellables)
+        }
         
         // Subscribe to CloudKit pairs updates
         cloudKitService.$pairs
@@ -96,17 +108,12 @@ class SearchViewModel: ObservableObject {
         let actualValue = getActualValue(for: pair)
         
         if pair.isCommand {
-            if self.terminalService.shouldConfirmBeforeExecuting {
-                self.terminalService.showConfirmationDialog(for: actualValue, onConfirm: { [weak self] in
-                    self?.executeCommand(actualValue)
-                    self?.onClose?()
-                }, onCancel: { [weak self] in
-                    self?.onClose?()
-                })
+            if pair.acceptsInput {
+                // Show input prompt
+                commandInputText = ""
+                pendingInputCommand = pair
             } else {
-                // Execute without confirmation
-                self.executeCommand(actualValue)
-                self.onClose?()
+                executeCommandFlow(actualValue: actualValue)
             }
         } else {
             // Copy to clipboard
@@ -122,10 +129,52 @@ class SearchViewModel: ObservableObject {
         }
     }
     
+    private func executeCommandFlow(actualValue: String) {
+        if self.terminalService.shouldConfirmBeforeExecuting {
+            self.terminalService.showConfirmationDialog(for: actualValue, onConfirm: { [weak self] in
+                self?.executeCommand(actualValue)
+                self?.onClose?()
+            }, onCancel: { [weak self] in
+                self?.onClose?()
+            })
+        } else {
+            // Execute without confirmation
+            self.executeCommand(actualValue)
+            self.onClose?()
+        }
+    }
+    
+    func executeCommandWithInput() {
+        guard let pair = pendingInputCommand else { return }
+        let actualValue = getActualValue(for: pair)
+        
+        // Format command with input
+        var formattedCommand = actualValue
+        if actualValue.contains("{{{input}}}") {
+            formattedCommand = actualValue.replacingOccurrences(of: "{{{input}}}", with: commandInputText)
+        } else {
+            // If {{{input}}} token is missing, just append to the end
+            let separator = actualValue.hasSuffix(" ") ? "" : " "
+            formattedCommand = actualValue + separator + commandInputText
+        }
+        
+        // Reset state
+        pendingInputCommand = nil
+        commandInputText = ""
+        
+        // Proceed with flow
+        executeCommandFlow(actualValue: formattedCommand)
+    }
+    
+    func cancelCommandInput() {
+        pendingInputCommand = nil
+        commandInputText = ""
+    }
+    
     private func executeCommand(_ command: String) {
         print("🔍 executeCommand called with: \(command)")
         let success = terminalService.executeInTerminal(command)
-        if !success {
+        if !success && !terminalService.isTestingMode {
             print("🔍 Terminal execution failed, showing error alert")
             // Show error alert
             let alert = NSAlert()

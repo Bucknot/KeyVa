@@ -11,6 +11,7 @@ struct ExportablePair: Codable {
     let value: String // Always decrypted for export
     let isSensitive: Bool
     let isCommand: Bool
+    let acceptsInput: Bool
     let modifiedDate: Date
 }
 
@@ -141,12 +142,12 @@ class SettingsViewModel: ObservableObject {
     
     // MARK: - Pair Management
     
-    func addPair(key: String, value: String, isSensitive: Bool, isCommand: Bool) {
+    func addPair(key: String, value: String, isSensitive: Bool, isCommand: Bool, acceptsInput: Bool) {
         guard validate(key: key, value: value) else { return }
         
         do {
             let finalValue = isSensitive ? try encryptionService.encrypt(value) : value
-            let pair = KeyValuePair(key: key, value: finalValue, isSensitive: isSensitive, isCommand: isCommand)
+            let pair = KeyValuePair(key: key, value: finalValue, isSensitive: isSensitive, isCommand: isCommand, acceptsInput: acceptsInput)
             Task {
                 await cloudKitService.add(pair)
             }
@@ -155,7 +156,7 @@ class SettingsViewModel: ObservableObject {
         }
     }
     
-    func updatePair(_ pair: KeyValuePair, key: String, value: String, isSensitive: Bool, isCommand: Bool) {
+    func updatePair(_ pair: KeyValuePair, key: String, value: String, isSensitive: Bool, isCommand: Bool, acceptsInput: Bool) {
         guard validate(key: key, value: value) else { return }
         
         do {
@@ -163,6 +164,7 @@ class SettingsViewModel: ObservableObject {
             updated.key = key
             updated.isSensitive = isSensitive
             updated.isCommand = isCommand
+            updated.acceptsInput = acceptsInput
             
             // If sensitivity changed or value changed, re-encrypt/decrypt as needed
             if isSensitive {
@@ -279,6 +281,7 @@ class SettingsViewModel: ObservableObject {
                 value: decryptedValue,
                 isSensitive: pair.isSensitive,
                 isCommand: pair.isCommand,
+                acceptsInput: pair.acceptsInput,
                 modifiedDate: pair.modifiedDate
             )
             exportablePairs.append(exportable)
@@ -380,7 +383,8 @@ class SettingsViewModel: ObservableObject {
 
                     if existingValue == importedPair.value &&
                        existingPair.isSensitive == importedPair.isSensitive &&
-                       existingPair.isCommand == importedPair.isCommand {
+                       existingPair.isCommand == importedPair.isCommand &&
+                       existingPair.acceptsInput == importedPair.acceptsInput {
                         // Same value, skip
                         skippedCount += 1
                     } else {
@@ -459,6 +463,7 @@ class SettingsViewModel: ObservableObject {
                         : conflict.importedPair.value
                     updated.isSensitive = conflict.importedPair.isSensitive
                     updated.isCommand = conflict.importedPair.isCommand
+                    updated.acceptsInput = conflict.importedPair.acceptsInput
                     updated.modifiedDate = Date()
                     await cloudKitService.update(updated)
                     result.conflictsResolved += 1
@@ -473,6 +478,7 @@ class SettingsViewModel: ObservableObject {
                             : conflict.importedPair.value,
                         isSensitive: conflict.importedPair.isSensitive,
                         isCommand: conflict.importedPair.isCommand,
+                        acceptsInput: conflict.importedPair.acceptsInput,
                         modifiedDate: Date()
                     )
                     await cloudKitService.add(pair)
@@ -506,6 +512,7 @@ class SettingsViewModel: ObservableObject {
             value: value,
             isSensitive: exportable.isSensitive,
             isCommand: exportable.isCommand,
+            acceptsInput: exportable.acceptsInput,
             modifiedDate: Date()
         )
     }

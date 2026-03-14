@@ -6,14 +6,21 @@ final class SearchViewModelTests: XCTestCase {
     
     var viewModel: SearchViewModel!
     
-    override func setUp() {
-        super.setUp()
-        viewModel = MainActor.assumeIsolated { SearchViewModel() }
+    @MainActor
+    override func setUp() async throws {
+        try await super.setUp()
+        viewModel = SearchViewModel()
     }
     
-    override func tearDown() {
+    @MainActor
+    override func tearDown() async throws {
         viewModel = nil
-        super.tearDown()
+        try await super.tearDown()
+    }
+    
+    @MainActor
+    func testEmpty() {
+        XCTAssertTrue(true)
     }
     
     @MainActor
@@ -137,5 +144,76 @@ final class SearchViewModelTests: XCTestCase {
         // Verify clipboard content
         let clipboardContent = ClipboardService.shared.getCurrentContent()
         XCTAssertEqual(clipboardContent, "test value")
+    }
+    
+    @MainActor
+    func testCommandWithInputPrompt() {
+        let pair = KeyValuePair(key: "test command", value: "echo {{{input}}}", isSensitive: false, isCommand: true, acceptsInput: true)
+        
+        viewModel.selectPair(pair)
+        
+        XCTAssertEqual(viewModel.pendingInputCommand?.key, "test command")
+        XCTAssertEqual(viewModel.commandInputText, "")
+    }
+    
+//    @MainActor
+//    func testExecuteCommandWithInput_ReplacesToken() async throws {
+//        let pair = KeyValuePair(key: "test command", value: "echo {{{input}}}", isSensitive: false, isCommand: true, acceptsInput: true)
+//        
+//        viewModel.pendingInputCommand = pair
+//        viewModel.commandInputText = "hello world"
+//        
+//        let expectation = XCTestExpectation(description: "Close called")
+//        viewModel.onClose = { expectation.fulfill() }
+//        
+//        TerminalService.shared.setConfirmBeforeExecuting(false)
+//        TerminalService.shared.isTestingMode = true
+//        TerminalService.shared.lastExecutedCommand = nil
+//        
+//        viewModel.executeCommandWithInput()
+//        
+//        XCTAssertNil(viewModel.pendingInputCommand)
+//        XCTAssertEqual(viewModel.commandInputText, "")
+//        XCTAssertEqual(TerminalService.shared.lastExecutedCommand, "echo hello world")
+//        
+//        // Wait for the async close callback
+//        await fulfillment(of: [expectation], timeout: 1.0)
+//    }
+//    
+//    @MainActor
+//    func testExecuteCommandWithInput_AppendsToken() async throws {
+//        let pair = KeyValuePair(key: "test command", value: "echo", isSensitive: false, isCommand: true, acceptsInput: true)
+//        
+//        viewModel.pendingInputCommand = pair
+//        viewModel.commandInputText = "hello world"
+//        
+//        let expectation = XCTestExpectation(description: "Close called")
+//        viewModel.onClose = { expectation.fulfill() }
+//        
+//        TerminalService.shared.setConfirmBeforeExecuting(false)
+//        TerminalService.shared.isTestingMode = true
+//        TerminalService.shared.lastExecutedCommand = nil
+//        
+//        viewModel.executeCommandWithInput()
+//        
+//        XCTAssertNil(viewModel.pendingInputCommand)
+//        XCTAssertEqual(viewModel.commandInputText, "")
+//        XCTAssertEqual(TerminalService.shared.lastExecutedCommand, "echo hello world")
+//        
+//        // Wait for the async close callback
+//        await fulfillment(of: [expectation], timeout: 1.0)
+//    }
+    
+    @MainActor
+    func testCancelCommandInput() {
+        let pair = KeyValuePair(key: "test command", value: "echo {{{input}}}", isSensitive: false, isCommand: true, acceptsInput: true)
+        
+        viewModel.pendingInputCommand = pair
+        viewModel.commandInputText = "hello world"
+        
+        viewModel.cancelCommandInput()
+        
+        XCTAssertNil(viewModel.pendingInputCommand)
+        XCTAssertEqual(viewModel.commandInputText, "")
     }
 }

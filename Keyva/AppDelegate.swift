@@ -184,10 +184,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         let addPairView = AddEditPairSheet(
             mode: .add,
-            onSave: { [weak self] key, value, isSensitive, isCommand in
+            onSave: { [weak self] key, value, isSensitive, isCommand, acceptsInput in
                 // Add the pair directly
                 let viewModel = SettingsViewModel()
-                viewModel.addPair(key: key, value: value, isSensitive: isSensitive, isCommand: isCommand)
+                viewModel.addPair(key: key, value: value, isSensitive: isSensitive, isCommand: isCommand, acceptsInput: false)
                 self?.addPairWindow?.close()
                 self?.addPairWindow = nil
             },
@@ -287,6 +287,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             guard let self = self else { return event }
             guard let viewModel = viewModel else { return event }
             guard self.searchWindow != nil && self.searchWindow?.isKeyWindow == true else { return event }
+            
+            // If the command input modal is active, route keys through it
+            if viewModel.pendingInputCommand != nil {
+                switch event.keyCode {
+                case 36, 76: // Enter/Return — execute with input
+                    viewModel.executeCommandWithInput()
+                    return nil
+                case 53: // Escape — cancel the input, don't close the window
+                    viewModel.cancelCommandInput()
+                    return nil
+                default:
+                    return event // Let all other keys (typing) reach the text field
+                }
+            }
             
             switch event.keyCode {
             case 126: // Up Arrow
