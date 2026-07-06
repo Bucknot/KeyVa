@@ -5,7 +5,7 @@ import AppKit
 final class HotkeyService: @unchecked Sendable {
     static let shared = HotkeyService()
     
-    var onHotkeyPressed: (() -> Void)?
+    var onHotkeyPressed: ((NSRunningApplication?) -> Void)?
     
     private var eventHotKeyRef: EventHotKeyRef?
     private var eventHandler: EventHandlerRef?
@@ -75,8 +75,11 @@ final class HotkeyService: @unchecked Sendable {
             guard let userData = userData else { return noErr }
             let service = Unmanaged<HotkeyService>.fromOpaque(userData).takeUnretainedValue()
             
+            // Capture synchronously — async dispatch can race and record Keyva as frontmost.
+            let frontmostApp = NSWorkspace.shared.frontmostApplication
+            
             DispatchQueue.main.async {
-                service.onHotkeyPressed?()
+                service.onHotkeyPressed?(frontmostApp)
             }
             
             return noErr

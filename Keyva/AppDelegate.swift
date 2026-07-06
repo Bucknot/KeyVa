@@ -76,11 +76,18 @@ class KeyablePanel: NSPanel {
 
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private struct FocusTarget {
+        let processIdentifier: pid_t
+        let bundleIdentifier: String
+    }
+    
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
     private var searchWindow: NSWindow?
     private var addPairWindow: NSWindow?
     private var eventMonitor: Any?
+    private var previousFocusTarget: FocusTarget?
+    private var isSearchClosing = false
     
     private let hotkeyService = HotkeyService.shared
     private let cloudKitService = CloudKitService.shared
@@ -137,21 +144,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     private func setupHotkey() {
-        hotkeyService.onHotkeyPressed = { [weak self] in
-            DispatchQueue.main.async {
-                self?.toggleSearch()
-            }
+        hotkeyService.onHotkeyPressed = { [weak self] frontmostApp in
+            self?.showSearch(preferredFrontmost: frontmostApp)
         }
         hotkeyService.startMonitoring()
     }
     
     @objc private func toggleSearch() {
+        showSearch(preferredFrontmost: nil)
+    }
+    
+    private func showSearch(preferredFrontmost: NSRunningApplication?) {
         if searchWindow != nil && searchWindow?.isVisible == true {
-            // Window is open, close it
             closeSearch()
         } else {
-            // Window is closed or doesn't exist, open it
-            openSearch()
+            openSearch(preferredFrontmost: preferredFrontmost)
         }
     }
     
@@ -211,9 +218,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
     
-    @objc private func openSearch() {
+    private func openSearch(preferredFrontmost: NSRunningApplication?) {
+        rememberFocusTarget(preferred: preferredFrontmost)
+        
         // Close existing search window if any
-        closeSearch()
+        closeSearch(restoreFocus: false)
         
         // Create fresh search view and view model
         let searchViewModel = SearchViewModel()
@@ -232,9 +241,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         let hostingController = NSHostingController(rootView: searchView)
         
-        // Create custom panel that can become key window
+        // Create custom panel that can become key window without activating the app
         let window = KeyablePanel(contentViewController: hostingController)
-        window.styleMask = [.borderless]
+        window.styleMask = [.borderless, .nonactivatingPanel]
         window.level = .floating
         window.backgroundColor = .clear
         window.isOpaque = false
@@ -263,10 +272,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // Setup event monitor to intercept keyboard events
         setupEventMonitor(for: searchViewModel)
         
-        // Show window and make it key to receive keyboard input
+        // Show window; nonactivating panel receives key events without stealing app activation
         window.alphaValue = 0.0
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
         
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.15
@@ -323,29 +331,106 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
     
-    private func closeSearch() {
+    private func rememberFocusTarget(preferred: NSRunningApplication?) {
+        let candidate = preferred ?? NSWorkspace.shared.frontmostApplication
+        guard let app = candidate,
+              let bundleId = app.bundleIdentifier,
+              bundleId != Bundle.main.bundleIdentifier,
+              !app.isTerminated else { return }
+        
+        previousFocusTarget = FocusTarget(
+            processIdentifier: app.processIdentifier,
+            bundleIdentifier: bundleId
+        )
+    }
+    
+    private func closeSearch(restoreFocus: Bool = true, skipFade: Bool = false) {
+        if isSearchClosing { return }
+        isSearchClosing = true
+        
         // Remove event monitor first to stop receiving events
         if let monitor = eventMonitor {
             NSEvent.removeMonitor(monitor)
             eventMonitor = nil
         }
         
-        // Hide and close window
-        if let window = searchWindow {
+        searchWindow?.delegate = nil
+        
+        guard let window = searchWindow else {
+            isSearchClosing = false
+            if restoreFocus {
+                restorePreviousAppFocus()
+            }
+            return
+        }
+        
+        window.resignKey()
+        
+        let finishClosing = { [weak self] in
+            window.orderOut(nil)
+            
+            DispatchQueue.main.async {
+                window.close()
+                self?.searchWindow = nil
+                self?.isSearchClosing = false
+                if restoreFocus {
+                    self?.restorePreviousAppFocus()
+                }
+            }
+        }
+        
+        if skipFade || window.alphaValue <= 0.01 {
+            finishClosing()
+        } else {
             NSAnimationContext.runAnimationGroup({ context in
                 context.duration = 0.17
                 context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                 window.animator().alphaValue = 0.0
-            }) { [weak self] in
-                window.orderOut(nil)
-                
-                // Delay the actual close to let SwiftUI finish any pending updates
-                DispatchQueue.main.async {
-                    window.close()
-                    self?.searchWindow = nil
-                }
-            }
+            }, completionHandler: finishClosing)
         }
+    }
+    
+    private func restorePreviousAppFocus() {
+        guard let target = previousFocusTarget else { return }
+        restoreFocus(to: target, attempt: 0)
+    }
+    
+    private func restoreFocus(to target: FocusTarget, attempt: Int) {
+        NSApp.hide(nil)
+        
+        guard let app = runningApplication(for: target), !app.isTerminated else {
+            previousFocusTarget = nil
+            return
+        }
+        
+        app.activate(options: [.activateIgnoringOtherApps, .activateAllWindows])
+        
+        let restored = {
+            guard let frontmost = NSWorkspace.shared.frontmostApplication else { return false }
+            return frontmost.processIdentifier == target.processIdentifier
+                || frontmost.bundleIdentifier == target.bundleIdentifier
+        }()
+        
+        if restored || attempt >= 2 {
+            previousFocusTarget = nil
+            return
+        }
+        
+        let delay = 0.05 + (Double(attempt) * 0.05)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.restoreFocus(to: target, attempt: attempt + 1)
+        }
+    }
+    
+    private func runningApplication(for target: FocusTarget) -> NSRunningApplication? {
+        if let app = NSRunningApplication(processIdentifier: target.processIdentifier),
+           !app.isTerminated {
+            return app
+        }
+        
+        return NSRunningApplication
+            .runningApplications(withBundleIdentifier: target.bundleIdentifier)
+            .first { !$0.isTerminated }
     }
     
     private func closeSearchWithCopyAnimation(pair: KeyValuePair, displayValue: String, rowFrame: CGRect) {
@@ -448,17 +533,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             overlayWindow.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
             overlayWindow.orderOut(nil)
-            // Restore alpha after close is finished.
-            // window is released when closed, but since we reuse it we should set alpha to 1 just in case,
-            // but we shouldn't do it before it's actually closed otherwise we'll see a flicker.
-            // Let `closeSearch` handle the actual wind-down, we just need to ensure the order out finishes.
-            self?.searchWindow?.alphaValue = 0 // Keep alpha 0 until it's actually closed
-            self?.closeSearch()
-            
-            // Dispatch to next run loop to clean up and restore alpha in anticipation of next time
-            DispatchQueue.main.async {
-                self?.searchWindow?.alphaValue = 1
-            }
+            self?.closeSearch(skipFade: true)
         })
     }
     
@@ -476,6 +551,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     func windowDidResignKey(_ notification: Notification) {
         // Close search window when it loses focus (user clicked outside)
+        guard !isSearchClosing else { return }
         if notification.object as? NSWindow === searchWindow {
             closeSearch()
         }
